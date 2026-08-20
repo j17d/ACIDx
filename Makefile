@@ -1,7 +1,7 @@
 SRCDIR = src
 BINDIR = bin
 FC = gfortran
-FFLAGS = -O2 -march=native -Wall -Wextra -Wimplicit-interface -fimplicit-none
+FFLAGS = -g -Wall -Wextra -Wimplicit-interface -fimplicit-none -Wno-unused-variable -Wno-unused-function
 SRCS = $(wildcard $(SRCDIR)/*.f90)
 BINS = $(patsubst $(SRCDIR)/%.f90, $(BINDIR)/%, $(SRCS))
 
