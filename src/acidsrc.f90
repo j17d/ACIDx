@@ -19,12 +19,12 @@ real(wp) :: vx, vy, vz
 
 call get_command_argument(1, arg)
 read(arg, *, iostat=ios) nfreq
-arg_off = nfreq + 2
-
 if (ios /= 0) then
   write(*,'(A,A,X,A)') "Bad Argument NFREQ", ":", trim(arg)
   stop 1
 end if
+
+arg_off = nfreq + 2
 
 allocate(freq(nfreq), per(nfreq), nsteps(nfreq))
 
