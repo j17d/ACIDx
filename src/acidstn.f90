@@ -13,7 +13,7 @@ do
     write(*,*) 'Err: ', ios
     exit
   end if
-  write(*, '(A,I0,X,A,X,F0.1,X,F0.1,X,F0.1,X,F0.1)') 'M', i, 'ACID', y, x, z, 0.0
+  write(*, '(A,I0,X,A,X,F0.1,X,F0.1,X,F0.1,X,F0.1)') 'M', i, 'ACID', y, x, 0.0, z
   i = i + 1
 end do
 
