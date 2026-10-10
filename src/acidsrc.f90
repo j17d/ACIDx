@@ -1,4 +1,5 @@
 program acidsrc
+! multifrequency point-force calculator for SPECFEM3D-Cartesian
 use iso_fortran_env, only: real64
 implicit none
 

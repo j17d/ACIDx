@@ -1,5 +1,7 @@
 # ACIDx
 
+*AC*oustic *I*maging of *D*ynamics
+
 ACIDx is a group of programs useful for building & running acoustic models with
 SPECFEM3D-Cartesian. The 'x' in 'ACIDx' is to indicate that this is considered
 "experimental" software that is unstable and will change quickly as needs change.
@@ -96,3 +98,24 @@ wavelets. I'll probably put something in there to either convert from hdur ->
 frequency (a bit silly but doable), or just error on STF = 1.
 
 WARNING: The current code does not handle external STFs or reuse
+
+## acidwav
+
+acidwav converts a SPECFEM-generated SEMP file to a 16-bit integer WAV file
+
+This is useful for turning simulated pressuregrams into audio files that can be
+manipulated or analyzed using audio editing software
+
+### Usage
+
+acidwav $SEMP $NSTEP $WAV
+
+Example: acidwav OUTPUT_FILES/AA.S1.semp 2000 WAV/AA.S1.wav
+
+This will then emit a 16-bit PCM WAV file.
+
+There are some limitations, namely that this is fixed to 16 bits, and the
+sampling rate is whatever the sampling rate of the underlying pressuregram is.
+
+This matters because some audio software expects a "standard" sampling rate like
+44100 Hz.
