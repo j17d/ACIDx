@@ -119,3 +119,19 @@ sampling rate is whatever the sampling rate of the underlying pressuregram is.
 
 This matters because some audio software expects a "standard" sampling rate like
 44100 Hz.
+
+# Future Development
+
+## acidarr
+
+acidarr generates lists of station coordinates for varying network geometries
+
+This is useful to quickly specify a line of stations, or a grid, or even more
+exotic geometries
+
+### Usage
+
+Example: acidarr $GEO $PARAMS
+
+Where $GEO is an integer code for a geometry and the $PARAMS are the associated
+parameters for that given geometry option
