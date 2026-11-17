@@ -79,7 +79,7 @@ case (2)
 
   call sines(stf, dt, dur, ramp, fund, harm)
 
-case (*)
+case default
   write(error_unit, *) "INVALID STF ID"
   stop 1
 
@@ -241,3 +241,4 @@ end if
 end subroutine validate_shared_args
 
 end program acidstf
+
