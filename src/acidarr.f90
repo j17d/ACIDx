@@ -122,7 +122,7 @@ case (6)
 
   call ring(r, n, ox, oy, oz)
 
-case (*)
+case default
   write(error_unit, *) "Unknown Array ID!"
   stop 1
 
