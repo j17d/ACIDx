@@ -8,7 +8,14 @@ Note: this Bash script requires SoX, AWK, and Gnuplot
 
 ## Usage
 
-quikspec --input <file> --maxfreq <number>
+quikspec --input <file> (--maxfreq <number>) (--peak <number>)
 
 --input requires a path to a SoX compatible audio file
---maxfreq requires a integer cutoff for frequency
+
+--maxfreq optionally specifies a integer cutoff for frequency in gnuplot
+
+Note: This is essentially a flag for plotting
+
+--peak (optional) specifies n-bins of the power-freq data to dump and find centroid
+
+Note: Using --peak will mean that plots are not generated (even if --maxfreq is set)

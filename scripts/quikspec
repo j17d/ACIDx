@@ -8,13 +8,21 @@ set -euo pipefail
 
 INPUT=""
 MAXFREQ=""
+PEAK=""
 
 usage() {
   cat <<EOF
-Usage: $(basename "$0") --input <file> --maxfreq <number>
+Usage: $(basename "$0") --input <file> (--maxfreq <number>) (--peak <number>)
 
   --input requires a path to a SoX compatible audio file
-  --maxfreq requires a integer cutoff for frequency
+
+  --maxfreq optionally specifies a integer cutoff for frequency in gnuplot
+    note that this is a flag for plotting
+
+  --peak is an optional argument that dumps n-bins of the power vs frequency data
+    it dumps this information at the expense of the plotting
+    it will also calculate a simple centroid of the n-frequencies selected
+
 EOF
   exit 1
 }
@@ -23,6 +31,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --input) [[ $# -ge 2 ]] || { echo "--input <val>" >&2; exit 1; }; INPUT="$2"; shift 2 ;;
     --maxfreq) [[ $# -ge 2 ]] || { echo "--maxfreq <val>" >&2; exit 1; }; MAXFREQ="$2"; shift 2 ;;
+    --peak) [[ $# -ge 2 ]] || { echo "--peak <val>" >&2; exit 1; }; PEAK="$2"; shift 2 ;;
     -h|--help) usage ;;
     *) echo "Unknown option $1" >&2; usage ;;
   esac
@@ -30,9 +39,7 @@ done
 
 
 [[ -z $INPUT ]] && { echo "ERROR: --input is required" >&2; usage; }
-[[ -z $MAXFREQ ]] && { echo "ERROR: --maxfreq is required" >&2; usage; }
 [[ ! -f "$INPUT" ]] && { echo "ERROR: Can't find WAV '$INPUT'" >&2; exit 1; }
-[[ "$MAXFREQ" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: maxfreq is not a positive integer" >&2; exit 1; }
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -40,6 +47,14 @@ trap 'rm -rf "$WORK"' EXIT
 sox "$INPUT" -n stat -freq 2>&1 |
   awk '$1 ~ /^[0-9.]+$/ && $2 ~ /^[0-9.]+$/ {print $1, $2}' \
   > "$WORK/spectrum.txt"
+
+[[ -n $PEAK ]] && [[ "$PEAK" =~ ^[1-9][0-9]*$ ]] && \
+  { sort -k2 -rn "$WORK/spectrum.txt" | head -"$PEAK" | \
+    awk '{print $1, $2; freq += $1*$2; power += $2} END {print "Centroid:", freq/power}'; \
+    exit 0; }
+
+[[ -z $MAXFREQ ]] && { echo "ERROR: --maxfreq is needed for plotting" >&2; usage; }
+[[ "$MAXFREQ" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: maxfreq is not a positive integer" >&2; exit 1; }
 
 gnuplot -persist <<EOF
 set xlabel 'Freq [Hz]'
