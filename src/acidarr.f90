@@ -5,8 +5,9 @@ program acidarr
 ! output is x, y, z coordinates to be piped into acidstn
 ! spatial precision is low because models are never that fine-grained
 
-use iso_fortran_env, only: real64, output_unit, error_unit
-implicit none
+use, intrinsic :: iso_fortran_env, only: real64, output_unit, error_unit
+implicit none (type, external)
+
 integer, parameter :: wp = real64
 real(wp), parameter :: pi = acos(-1.0_wp)
 
@@ -71,7 +72,7 @@ case (4)
 case (5)
   ! grid
 
-  if (command_argument_count() .ne. 8) then
+  if (command_argument_count() /= 8) then
     write(error_unit, *) "Incorrect Argument Count!"
     stop 1
   end if
@@ -99,7 +100,7 @@ case (5)
 case (6)
   ! ring
 
-  if (command_argument_count() .ne. 6) then
+  if (command_argument_count() /= 6) then
     write(error_unit, *) "Incorrect Argument Count!"
     stop 1
   end if
@@ -131,7 +132,7 @@ end select
 contains
 
 subroutine xline(n, d, ox, oy, oz)
-implicit none
+implicit none (type, external)
 integer, intent(in) :: n
 real(wp), intent(in) :: d, ox, oy, oz
 real(wp) :: x
@@ -139,13 +140,13 @@ integer :: i
 
 do i=1,n
   x = (i - (real(n, wp) + 1.0_wp) / 2.0_wp) * d + ox
-  write(output_unit, '(F0.2,1X,F0.2,1X,F0.2)') x, oy, oz
+  write(output_unit, "(F0.2,1X,F0.2,1X,F0.2)") x, oy, oz
 end do
 
 end subroutine xline
 
 subroutine yline(n, d, ox, oy, oz)
-implicit none
+implicit none (type, external)
 integer, intent(in) :: n
 real(wp), intent(in) :: d, ox, oy, oz
 real(wp) :: y
@@ -153,13 +154,13 @@ integer :: i
 
 do i=1,n
   y = (i - (real(n, wp) + 1.0_wp) / 2.0_wp) * d + oy
-  write(output_unit, '(F0.2,1X,F0.2,1X,F0.2)') ox, y, oz
+  write(output_unit, "(F0.2,1X,F0.2,1X,F0.2)") ox, y, oz
 end do
 
 end subroutine yline
 
 subroutine xmidline(n, d, ox, oy, oz)
-implicit none
+implicit none (type, external)
 integer, intent(in) :: n
 real(wp), intent(in) :: d, ox, oy, oz
 real(wp) :: x
@@ -168,14 +169,14 @@ integer :: i
 do i=1,n
   if (2*i /= n+1) then
     x = (i - (real(n, wp) + 1.0_wp) / 2.0_wp) * d + ox
-    write(output_unit, '(F0.2,1X,F0.2,1X,F0.2)') x, oy, oz
+    write(output_unit, "(F0.2,1X,F0.2,1X,F0.2)") x, oy, oz
   end if
 end do
 
 end subroutine xmidline
 
 subroutine ymidline(n, d, ox, oy, oz)
-implicit none
+implicit none (type, external)
 integer, intent(in) :: n
 real(wp), intent(in) :: d, ox, oy, oz
 real(wp) :: y
@@ -184,14 +185,14 @@ integer :: i
 do i=1,n
   if (2*i /= n+1) then
     y = (i - (real(n, wp) + 1.0_wp) / 2.0_wp) * d + oy
-    write(output_unit, '(F0.2,1X,F0.2,1X,F0.2)') ox, y, oz
+    write(output_unit, "(F0.2,1X,F0.2,1X,F0.2)") ox, y, oz
   end if
 end do
 
 end subroutine ymidline
 
 subroutine grid(nx, ny, dx, dy, ox, oy, oz)
-implicit none
+implicit none (type, external)
 integer, intent(in) :: nx, ny
 real(wp), intent(in):: dx, dy, ox, oy, oz
 real(wp) :: x, y
@@ -201,14 +202,15 @@ do i=1,nx
   do j=1,ny
     x = (i - (real(nx, wp) + 1.0_wp) / 2.0_wp) * dx + ox
     y = (j - (real(ny, wp) + 1.0_wp) / 2.0_wp) * dy + oy
-    write(output_unit, '(F0.2,1X,F0.2,1X,F0.2)') x, y, oz
+    write(output_unit, "(F0.2,1X,F0.2,1X,F0.2)") x, y, oz
   end do
 end do
 
 end subroutine grid
 
 subroutine ring(r, n, ox, oy, oz)
-implicit none
+implicit none (type, external)
+
 integer, intent(in) :: n
 real(wp), intent(in) :: r, ox, oy, oz
 real(wp) :: x, y
@@ -219,14 +221,15 @@ do i=1,n
   theta = 2.0_wp * pi * real(i - 1, wp) / real(n, wp)
   x = r * cos(theta) + ox
   y = r * sin(theta) + oy
-  write(output_unit, '(F0.2,1X,F0.2,1X,F0.2)') x, y, oz
+  write(output_unit, "(F0.2,1X,F0.2,1X,F0.2)") x, y, oz
 end do
 
 end subroutine ring
 
 ! helper routines for handling command line args
 subroutine get_arg_int(pos, store, argname)
-implicit none
+implicit none (type, external)
+
 integer, intent(in) :: pos
 character(len=*), intent(in) :: argname
 integer, intent(out) :: store
@@ -236,14 +239,14 @@ integer :: ios
 call get_command_argument(pos, arg)
 read(arg, *, iostat=ios) store
 if (ios /= 0) then
-  write(error_unit,'(A,A,A,1X,A)') "Bad Argument ", trim(argname), ":", trim(arg)
+  write(error_unit,"(A,A,A,1X,A)") "Bad Argument ", trim(argname), ":", trim(arg)
   stop 1
 end if
 
 end subroutine get_arg_int
 
 subroutine get_arg_real(pos, store, argname)
-implicit none
+implicit none (type, external)
 integer, intent(in) :: pos
 character(len=*), intent(in) :: argname
 real(wp), intent(out) :: store
@@ -253,18 +256,19 @@ integer :: ios
 call get_command_argument(pos, arg)
 read(arg, *, iostat=ios) store
 if (ios /= 0) then
-  write(error_unit,'(A,A,A,1X,A)') "Bad Argument ", trim(argname), ":", trim(arg)
+  write(error_unit,"(A,A,A,1X,A)") "Bad Argument ", trim(argname), ":", trim(arg)
   stop 1
 end if
 
 end subroutine get_arg_real
 
 subroutine get_line_args(n, d, ox, oy, oz)
-implicit none
+implicit none (type, external)
+
 integer, intent(out) :: n
 real(wp), intent(out) :: d, ox, oy, oz
 
-if (command_argument_count() .ne. 6) then
+if (command_argument_count() /= 6) then
   write(error_unit, *) "Incorrect Argument Count!"
   stop 1
 end if
@@ -280,7 +284,8 @@ call validate_line_args(n, d)
 end subroutine get_line_args
 
 subroutine validate_line_args(n, d)
-implicit none
+implicit none (type, external)
+
 integer, intent(in) :: n
 real(wp), intent(in) :: d
 
