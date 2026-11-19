@@ -1,19 +1,23 @@
 program acidstn
 
-use iso_fortran_env, only: input_unit, iostat_end
-implicit none
-integer :: i = 1
+! acidstn converts x,y,z coords for stations into SPECFEM format
+
+use, intrinsic :: iso_fortran_env, only: real64, input_unit, iostat_end, error_unit
+implicit none (type, external)
+
+integer, parameter :: wp = real64
 integer :: ios
-real :: x, y, z
+integer :: i = 1
+real(wp) :: x, y, z
 
 do
   read(input_unit, *, iostat=ios) x, y, z
   if (ios == iostat_end) exit
-  if (ios .ne. 0) then
-    write(*,*) 'Err: ', ios
+  if (ios /= 0) then
+    write(error_unit,*) "ERROR: ", ios
     exit
   end if
-  write(*, '(A,I0,X,A,X,F0.1,X,F0.1,X,F0.1,X,F0.1)') 'M', i, 'ACID', y, x, 0.0, z
+  write(*, "(A,I0,1X,A,1X,F0.1,1X,F0.1,1X,F0.1,1X,F0.1)") "M", i, "ACID", y, x, 0.0_wp, z
   i = i + 1
 end do
 

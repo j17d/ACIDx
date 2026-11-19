@@ -1,7 +1,10 @@
 program acidwav
+
 ! program for converting SPECFEM .semp files to 16-bit .wav
-use iso_fortran_env, only: real64, int32, int16, iostat_end
-implicit none
+
+use, intrinsic :: iso_fortran_env, only: real64, int32, int16, iostat_end
+implicit none (type, external)
+
 integer, parameter :: wp = real64
 integer, parameter :: op = int16
 
@@ -16,8 +19,9 @@ character(len=256) :: arg, fname, line, outname
 logical :: exists
 integer :: i, io, ios, nstep
 
-! cli args:
-! .semp nstep out.wav
+! cli
+! acidwav acid.semp nstep out.wav
+
 call get_command_argument(1, arg)
 fname = trim(adjustl(arg))
 
@@ -36,13 +40,13 @@ if (.not. exists) then
   stop 1
 end if
 
-open(newunit=io, file=fname, status='old', action='read', iostat=ios)
-if (ios /= 0) stop 'open error'
+open(newunit=io, file=fname, status="old", action="read", iostat=ios)
+if (ios /= 0) stop "open error"
 
 do i=1,nstep
   read(io, *, iostat=ios) time(i), pressure(i)
-  if (ios == iostat_end) stop 'early EOF'
-  if (ios /= 0) stop 'read error'
+  if (ios == iostat_end) stop "early EOF"
+  if (ios /= 0) stop "read error"
 end do
 
 close(io)
@@ -61,6 +65,8 @@ contains
 
 subroutine emit_wav(outname, samp, wav)
 
+implicit none (type, external)
+
 character(*), intent(in) :: outname
 integer(int32), intent(in) :: samp
 integer(int16), intent(in) :: wav(:)
@@ -71,10 +77,10 @@ integer(int16) :: audio_format, num_channels, block_align, bits_per_sample
 integer(int32) :: subchunk1_size, byte_rate, subchunk2_size, chunk_size
 character(len=4):: riff, wave, fmt, data
 
-riff = 'RIFF'
-wave = 'WAVE'
-fmt  = 'fmt '
-data = 'data'
+riff = "RIFF"
+wave = "WAVE"
+fmt  = "fmt "
+data = "data"
 
 audio_format    = 1_int16
 num_channels    = 1_int16
@@ -86,8 +92,11 @@ byte_rate      = samp * int(block_align, int32)
 subchunk2_size = int(size(wav), int32) * int(block_align, int32)
 chunk_size     = 36_int32 + subchunk2_size
 
-open(newunit=u, file=outname, form='unformatted', access='stream', status='replace', action='write', iostat=ios)
-if (ios /= 0) stop 'could not open wav file'
+open(newunit=u, file=outname, &
+  form="unformatted", access="stream", &
+  status="replace", action="write", iostat=ios)
+
+if (ios /= 0) stop "could not open wav file"
 
 ! 44-byte PCM WAV header
 write(u) riff
