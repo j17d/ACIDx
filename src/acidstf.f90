@@ -1,6 +1,9 @@
 program acidstf
-use iso_fortran_env, only: error_unit, output_unit, real64
-implicit none
+
+! acidstf generates custom source-time functions for use in SPECFEM3D
+
+use, intrinsic :: iso_fortran_env, only: error_unit, output_unit, real64
+implicit none (type, external)
 
 integer :: i
 
@@ -90,13 +93,13 @@ stf = stf / maxval(abs(stf))
 
 ! write to stdout for piping
 do i=1,len
-  write(output_unit, '(F30.15)') stf(i)
+  write(output_unit, "(F30.15)") stf(i)
 end do
 
 contains
 
 subroutine chirp(stf, dt, dur, ramp, flo, fhi)
-implicit none
+implicit none (type, external)
 real(wp), intent(in) :: dt, dur, ramp, flo, fhi
 real(wp), intent(inout) :: stf(:)
 
@@ -121,7 +124,7 @@ end do
 end subroutine chirp
 
 subroutine sines(stf, dt, dur, ramp, fund, harm)
-implicit none
+implicit none (type, external)
 real(wp), intent(in) :: dt, dur, ramp, fund
 integer, intent(in) :: harm
 real(wp), intent(inout) :: stf(:)
@@ -144,7 +147,7 @@ end do
 end subroutine sines
 
 pure function envelope(time, dur, ramp) result(env)
-implicit none
+implicit none (type, external)
 real(wp), intent(in) :: time, dur, ramp
 real(wp) :: env, cut
 
@@ -166,7 +169,7 @@ end function envelope
 
 ! helper routines for handling command line args
 subroutine get_arg_int(pos, store, argname)
-implicit none
+implicit none (type, external)
 integer, intent(in) :: pos
 character(len=*), intent(in) :: argname
 integer, intent(out) :: store
@@ -176,14 +179,14 @@ integer :: ios
 call get_command_argument(pos, arg)
 read(arg, *, iostat=ios) store
 if (ios /= 0) then
-  write(error_unit,'(A,A,A,1X,A)') "Bad Argument ", trim(argname), ":", trim(arg)
+  write(error_unit,"(A,A,A,1X,A)") "Bad Argument ", trim(argname), ":", trim(arg)
   stop 1
 end if
 
 end subroutine get_arg_int
 
 subroutine get_arg_real(pos, store, argname)
-implicit none
+implicit none (type, external)
 integer, intent(in) :: pos
 character(len=*), intent(in) :: argname
 real(wp), intent(out) :: store
@@ -193,14 +196,14 @@ integer :: ios
 call get_command_argument(pos, arg)
 read(arg, *, iostat=ios) store
 if (ios /= 0) then
-  write(error_unit,'(A,A,A,1X,A)') "Bad Argument ", trim(argname), ":", trim(arg)
+  write(error_unit,"(A,A,A,1X,A)") "Bad Argument ", trim(argname), ":", trim(arg)
   stop 1
 end if
 
 end subroutine get_arg_real
 
 subroutine validate_shared_args(dt, tot, dur, ramp)
-implicit none
+implicit none (type, external)
 real(wp), intent(in) :: dt, tot, dur, ramp
 
 if (dt <= 0.0_wp) then
