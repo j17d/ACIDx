@@ -1,5 +1,13 @@
 program acidfsoln
-use iso_fortran_env, only: real64, input_unit, output_unit, iostat_end
+
+! acidfsoln takes acidsrc-style output and turns it into a SPECFEM3D FORCESOLUTION
+! This is basically just a reformatting operation
+! I thought it was best to separate generator from formatting
+! This allows for alternative force-point generators without repeating formatting code
+
+use, intrinsic :: iso_fortran_env, only: real64, input_unit, output_unit, iostat_end
+implicit none (type, external)
+
 integer, parameter :: wp = real64
 character(len=256) :: arg
 integer :: ios
@@ -8,19 +16,6 @@ real(wp) :: t, hdur, x, y, z
 
 integer :: stf, force
 real(wp) :: factor, edir, ndir, zdir
-
-! character(len=*), parameter :: input_fmt = '(F0.6,X,F0.6,X,F0.6,X,F0.6,X,F0.6)'
-character(len=*), parameter :: force_fmt = '("FORCE",X,I0)'
-character(len=*), parameter :: time_fmt = '("time shift:",X,F0.6)'
-character(len=*), parameter :: hdur_fmt = '("hdurorf0:",X,F0.6)'
-character(len=*), parameter :: lat_fmt = '("latorUTM:",X,F0.6)'
-character(len=*), parameter :: long_fmt = '("longorUTM:",X,F0.6)'
-character(len=*), parameter :: depth_fmt = '("depth:",X,F0.6)'
-character(len=*), parameter :: stf_fmt = '("source time function:",X,I0)'
-character(len=*), parameter :: factor_fmt = '("factor force source:",X,ES8.2E2)'
-character(len=*), parameter :: edir_fmt = '("component dir vect source E:",X,ES9.2E2)'
-character(len=*), parameter :: ndir_fmt = '("component dir vect source N:",X,ES9.2E2)'
-character(len=*), parameter :: zdir_fmt = '("component dir vect source Z_UP:",X,ES9.2E2)'
 
 call get_command_argument(1, arg)
 read(arg, *, iostat=ios) stf
@@ -44,19 +39,20 @@ if (ios /= 0) zdir = 1.0E+00_wp
 
 force = 1
 do
+  ! expected input: F0.6,1X,F0.6,1X,F0.6,1X,F0.6,1X,F0.6
   read(input_unit, *, iostat=ios) t, hdur, x, y, z
   if ((ios == iostat_end) .or. (ios /= 0)) exit
-  write(output_unit, force_fmt) force
-  write(output_unit, time_fmt) t
-  write(output_unit, hdur_fmt) hdur
-  write(output_unit, lat_fmt) y
-  write(output_unit, long_fmt) x
-  write(output_unit, depth_fmt) z
-  write(output_unit, stf_fmt) stf
-  write(output_unit, factor_fmt) factor
-  write(output_unit, edir_fmt) edir
-  write(output_unit, ndir_fmt) ndir
-  write(output_unit, zdir_fmt) zdir
+  write(output_unit, "('FORCE',1X,I0)") force
+  write(output_unit, "('time shift:',1X,F0.6)") t
+  write(output_unit, "('hdurorf0:',1X,F0.6)") hdur
+  write(output_unit, "('latorUTM:',1X,F0.6)") y
+  write(output_unit, "('longorUTM:',1X,F0.6)") x
+  write(output_unit, "('depth:',1X,F0.6)") z
+  write(output_unit, "('source time function:',1X,I0)") stf
+  write(output_unit, "('factor force source:',1X,ES8.2E2)") factor
+  write(output_unit, "('component dir vect source E:',1X,ES9.2E2)") edir
+  write(output_unit, "('component dir vect source N:',1X,ES9.2E2)") ndir
+  write(output_unit, "('component dir vect source Z_UP:',1X,ES9.2E2)") zdir
   force = force + 1
 end do
 
