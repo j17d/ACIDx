@@ -1,0 +1,37 @@
+name = "acidx"
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+author = "John 'Jack' Fitzgerald"
+maintainer = "@j17d/acidx"
+copyright = "Copyright 2026, John Fitzgerald"
+
+[build]
+auto-executables = true
+auto-tests = false
+auto-examples = false
+
+[features]
+debug.flags = "-g -O0"
+debug.gfortran.flags = """\
+  -g3 -std=f2018 -Wall -Wextra -pedantic-errors\
+  -Wimplicit-interface -Wimplicit-procedure\
+  -Wsurprising -Wcharacter-truncation -Wconversion-extra -Wuse-without-only\
+  -fimplicit-none -fcheck=all -fbacktrace\
+  -ffpe-trap=invalid,zero,overflow"""
+
+sanitize.gfortran.flags = "-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+sanitize.gfortran.link-time-flags = "-fsanitize=address,undefined"
+
+optimized.flags = "-O3"
+optimized.gfortran.flags = "-std=f2018 -march=native -flto"
+optimized.gfortran.link-time-flags = "-flto"
+
+[profiles]
+default = ["debug"]
+debug = ["debug"]
+sanitize = ["debug", "sanitize"]
+optimized = ["optimized"]
+
+[extra.fortitude.check]
+output-format = "concise"
+output-rule-id-format = "both"
