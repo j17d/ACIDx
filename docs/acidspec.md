@@ -1,6 +1,6 @@
-# quikspec
+# acidspec
 
-quikspec quickly produces a spectrum plot of a given signal.
+acidspec quickly produces a spectrum plot of a given signal.
 
 It's useful for identifying peak frequencies in SPECFEM outputs
 
@@ -8,7 +8,7 @@ Note: this Bash script requires SoX, AWK, and Gnuplot
 
 ## Usage
 
-quikspec --input <file> (--maxfreq <number>) (--peak <number>)
+acidspec --input <file> (--maxfreq <number>) (--peak <number>)
 
 --input requires a path to a SoX compatible audio file
 
