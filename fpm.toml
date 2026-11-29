@@ -33,5 +33,5 @@ sanitize = ["debug", "sanitize"]
 optimized = ["optimized"]
 
 [extra.fortitude.check]
-output-format = "concise"
+output-format = "full"
 output-rule-id-format = "both"
