@@ -6,13 +6,17 @@
 
 set -euo pipefail
 
+STREAM=".false."
 INPUT=""
 MAXFREQ=""
 PEAK=""
 
 usage() {
   cat <<EOF
-Usage: $(basename "$0") --input <file> (--maxfreq <number>) (--peak <number>)
+Usage: $(basename "$0") [--stream || --input <file>] (--maxfreq <number>) (--peak <number>)
+
+  --stream requires a WAV binary to be streamed in over stdin,
+    intended for usage with acidwav with its first arg being .true.
 
   --input requires a path to a SoX compatible audio file
 
@@ -29,6 +33,7 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --stream) [[ $# -ge 1 ]] || { echo --stream >&2; exit 1; }; STREAM=".true."; shift ;;
     --input) [[ $# -ge 2 ]] || { echo "--input <val>" >&2; exit 1; }; INPUT="$2"; shift 2 ;;
     --maxfreq) [[ $# -ge 2 ]] || { echo "--maxfreq <val>" >&2; exit 1; }; MAXFREQ="$2"; shift 2 ;;
     --peak) [[ $# -ge 2 ]] || { echo "--peak <val>" >&2; exit 1; }; PEAK="$2"; shift 2 ;;
@@ -37,19 +42,31 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if [[ "$STREAM" == ".true." && -n "$INPUT" ]]; then
+  echo "--stream and --input are mutually exclusive" >&2
+  exit 1
+fi
 
-[[ -z $INPUT ]] && { echo "ERROR: --input is required" >&2; usage; }
-[[ ! -f "$INPUT" ]] && { echo "ERROR: Can't find WAV '$INPUT'" >&2; exit 1; }
+if [[ "$STREAM" == ".false." ]]; then
+  [[ -z $INPUT ]] && { echo "ERROR: --input is required" >&2; usage; }
+  [[ ! -f "$INPUT" ]] && { echo "ERROR: Can't find WAV '$INPUT'" >&2; exit 1; }
+fi
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
-sox "$INPUT" -n stat -freq 2>&1 |
-  awk '$1 ~ /^[0-9.]+$/ && $2 ~ /^[0-9.]+$/ {print $1, $2}' \
-  > "$WORK/spectrum.txt"
+if [[ "$STREAM" == ".true." ]]; then
+  sox -t wav - -n stat -freq 2>&1 |
+    awk '$1 ~ /^[0-9.]+$/ && $2 ~ /^[0-9.]+$/ {print $1, $2}' \
+    > "$WORK/spectrum.txt"
+else
+  sox "$INPUT" -n stat -freq 2>&1 |
+    awk '$1 ~ /^[0-9.]+$/ && $2 ~ /^[0-9.]+$/ {print $1, $2}' \
+    > "$WORK/spectrum.txt"
+fi
 
 [[ -n $PEAK ]] && [[ "$PEAK" =~ ^[1-9][0-9]*$ ]] && \
-  { sort -k2 -rn "$WORK/spectrum.txt" | head -"$PEAK" | \
+  { sort -k2 -rn "$WORK/spectrum.txt" | sed -n "1,${PEAK}p" | \
     awk '{print $1, $2; freq += $1*$2; power += $2} END {print "Centroid:", freq/power}'; \
     exit 0; }
 

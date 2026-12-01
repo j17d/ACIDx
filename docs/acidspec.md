@@ -8,7 +8,11 @@ Note: this Bash script requires SoX, AWK, and Gnuplot
 
 ## Usage
 
-acidspec --input <file> (--maxfreq <number>) (--peak <number>)
+acidspec [--stream || --input <file>] (--maxfreq <number>) (--peak <number>)
+
+--stream makes SoX read a WAV in from STDIN, for example in concert with acidwav
+
+Note: This flag is mutually exclusive with --input, and will error if you provide both
 
 --input requires a path to a SoX compatible audio file
 
