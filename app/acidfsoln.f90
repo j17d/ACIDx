@@ -5,10 +5,12 @@ program acidfsoln
 ! I thought it was best to separate generator from formatting
 ! This allows for alternative force-point generators without repeating formatting code
 
-use, intrinsic :: iso_fortran_env, only: real64, input_unit, output_unit, iostat_end
+use, intrinsic :: iso_fortran_env, only: input_unit, output_unit, iostat_end
+use, non_intrinsic :: precision, only: wp
+use, non_intrinsic :: argue, only: argue_fallback, argue_help
+
 implicit none (type, external)
 
-integer, parameter :: wp = real64
 character(len=256) :: arg
 integer :: ios
 
@@ -17,25 +19,13 @@ real(wp) :: t, hdur, x, y, z
 integer :: stf, force
 real(wp) :: factor, edir, ndir, zdir
 
-call get_command_argument(1, arg)
-read(arg, *, iostat=ios) stf
-if (ios /= 0) stf = 0
+call argue_help("(args optional) acidfsoln <stf> <factor> <edir> <ndir> <zdir>")
 
-call get_command_argument(2, arg)
-read(arg, *, iostat=ios) factor
-if (ios /= 0) factor = 1.0E+05_wp
-
-call get_command_argument(3, arg)
-read(arg, *, iostat=ios) edir
-if (ios /= 0) edir = 1.0E+00_wp
-
-call get_command_argument(3, arg)
-read(arg, *, iostat=ios) ndir
-if (ios /= 0) ndir = 1.0E+00_wp
-
-call get_command_argument(3, arg)
-read(arg, *, iostat=ios) zdir
-if (ios /= 0) zdir = 1.0E+00_wp
+call argue_fallback(1, stf, 0)
+call argue_fallback(2, factor, 1.0E+05_wp)
+call argue_fallback(3, edir, 1.0E+00_wp)
+call argue_fallback(4, ndir, 1.0E+00_wp)
+call argue_fallback(5, zdir, 1.0E+00_wp)
 
 force = 1
 do

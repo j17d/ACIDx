@@ -2,14 +2,15 @@ program acidsrc
 
 ! multifrequency point-force calculator for SPECFEM3D-Cartesian
 
-use, intrinsic :: iso_fortran_env, only: real64
-implicit none (type, external)
+use, non_intrinsic :: precision, only: wp, pi
+use, non_intrinsic :: argue, only: argue_value, argue_count_min, argue_value, argue_help
 
-integer, parameter :: wp = real64
+implicit none (type, external)
 
 character(len=256) :: arg
 integer :: nfreq, ntotal, arg_off
 integer :: i, ios, j, k
+character(len=32) :: idx
 
 real(wp), allocatable :: freq(:), per(:)
 integer, allocatable :: nsteps(:)
@@ -20,106 +21,45 @@ real(wp) :: d_az, d_el, d_speed
 real(wp) :: x_tmp, y_tmp, z_tmp, az_tmp, el_tmp, speed_tmp
 real(wp) :: vx, vy, vz
 
-call get_command_argument(1, arg)
-read(arg, *, iostat=ios) nfreq
-if (ios /= 0) then
-  write(*,"(A,A,1X,A)") "Bad Argument NFREQ", ":", trim(arg)
-  stop 1
-end if
+call argue_help("CLI is complex. Please see docs.")
+
+call argue_count_min(1)
+
+call argue_value(1, nfreq, "NFREQ")
 
 arg_off = nfreq + 2
 
 allocate(freq(nfreq), per(nfreq), nsteps(nfreq))
 
 do i=1,nfreq
-  call get_command_argument(i+1, arg)
-  read(arg, *, iostat=ios) freq(i)
-  if (ios /= 0) then
-    write(*, "(A,1X,I0,A,1X,A)") "Bad Argument FREQ", i, ":", trim(arg)
-    stop 1
-  end if
+  write(idx, "(i0)") i+1
+  call argue_value(i+1, freq(i), "FREQ " // trim(idx))
 end do
 
 ! period for each frequency
 per = period(freq)
 
-call get_command_argument(arg_off, arg)
-read (arg, *, iostat=ios) speed
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument SPEED:", trim(arg)
-  stop 1
-end if
+call argue_value(arg_off, speed, "SPEED")
 
-call get_command_argument(arg_off + 1, arg)
-read (arg, *, iostat=ios) d_speed
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument D_SPEED:", trim(arg)
-  stop 1
-end if
+call argue_value(arg_off + 1, d_speed, "D_SPEED")
 
-call get_command_argument(arg_off + 2, arg)
-read (arg, *, iostat=ios) az
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument AZ:", trim(arg)
-  stop 1
-end if
-
+call argue_value(arg_off + 2, az, "AZ")
 az = deg2rad(az)
 
-call get_command_argument(arg_off + 3, arg)
-read (arg, *, iostat=ios) d_az
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument D_AZ:", trim(arg)
-  stop 1
-end if
-
+call argue_value(arg_off + 3, d_az, "D_AZ")
 d_az = deg2rad(d_az)
 
-call get_command_argument(arg_off + 4, arg)
-read (arg, *, iostat=ios) el
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument EL:", trim(arg)
-  stop 1
-end if
-
+call argue_value(arg_off + 4, el, "EL")
 el = deg2rad(el)
 
-call get_command_argument(arg_off + 5, arg)
-read (arg, *, iostat=ios) d_el
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument D_EL:", trim(arg)
-  stop 1
-end if
-
+call argue_value(arg_off + 5, d_el, "D_EL")
 d_el = deg2rad(d_el)
 
-call get_command_argument(arg_off + 6, arg)
-read (arg, *, iostat=ios) t_max
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument T_MAX:", trim(arg)
-  stop 1
-end if
+call argue_value(arg_off + 6, t_max, "T_MAX")
 
-call get_command_argument(arg_off + 7, arg)
-read (arg, *, iostat=ios) x0
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument x0:", trim(arg)
-  stop 1
-end if
-
-call get_command_argument(arg_off + 8, arg)
-read (arg, *, iostat=ios) y0
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument y0:", trim(arg)
-  stop 1
-end if
-
-call get_command_argument(arg_off + 9, arg)
-read (arg, *, iostat=ios) z0
-if (ios /= 0) then
-  write(*, "(A,1X,A)") "Bad Argument z0:", trim(arg)
-  stop 1
-end if
+call argue_value(arg_off + 7, x0, "X0")
+call argue_value(arg_off + 8, y0, "Y0")
+call argue_value(arg_off + 9, z0, "Z0")
 
 ! get nsteps, ntotal, allocate accordingly
 nsteps = compute_nstep(per, t_max)
@@ -136,8 +76,8 @@ do i=1,nfreq
   speed_tmp = speed
 
   do j=1,nsteps(i)
-    t(k) = (j-1) * per(i)
-    hdur(k) = 0.5d0 * per(i)
+    t(k) = real(j-1, wp) * per(i)
+    hdur(k) = 0.5_wp * per(i)
     x(k) = x_tmp
     y(k) = y_tmp
     z(k) = z_tmp
@@ -184,15 +124,14 @@ end subroutine update_velocity
 pure function deg2rad(deg) result(rad)
 implicit none (type, external)
 real(wp), intent(in) :: deg
-real(wp), parameter :: pi = acos(-1.0)
 real(wp) :: rad
-rad = deg * (pi / 180.0)
+rad = deg * (pi / 180.0_wp)
 end function deg2rad
 
 elemental function period(f) result(p)
 real(wp), intent(in) :: f
 real(wp) :: p
-p = 1.0 / f
+p = 1.0_wp / f
 end function period
 
 elemental function compute_nstep(dt, tmax) result(nstep)

@@ -2,10 +2,11 @@ program acidstn
 
 ! acidstn converts x,y,z coords for stations into SPECFEM format
 
-use, intrinsic :: iso_fortran_env, only: real64, input_unit, iostat_end, error_unit
+use, intrinsic :: iso_fortran_env, only: input_unit, iostat_end, error_unit
+use, non_intrinsic :: precision, only: wp
+
 implicit none (type, external)
 
-integer, parameter :: wp = real64
 integer :: ios
 integer :: i = 1
 real(wp) :: x, y, z

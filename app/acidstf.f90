@@ -2,13 +2,13 @@ program acidstf
 
 ! acidstf generates custom source-time functions for use in SPECFEM3D
 
-use, intrinsic :: iso_fortran_env, only: error_unit, output_unit, real64
+use, intrinsic :: iso_fortran_env, only: error_unit, output_unit
+use, non_intrinsic :: argue, only: argue_value, argue_help, argue_nonneg, argue_count_min
+use, non_intrinsic :: precision, only: wp, pi
+
 implicit none (type, external)
 
 integer :: i
-
-integer, parameter :: wp = real64
-real(wp), parameter :: pi = acos(-1.0_wp)
 
 real(wp), allocatable :: stf(:)
 
@@ -24,28 +24,27 @@ real(wp) :: flo, fhi
 real(wp) :: fund
 integer :: harm
 
-if (command_argument_count() < 1) then
-  write(error_unit, *) "USAGE: acidstf <stfid> ..."
-  stop 1
-end if
+call argue_help("CLI is complex. Please see docs.")
 
-call get_arg_int(1, stfid, "STF ID")
+call argue_count_min(1)
+
+call argue_value(1, stfid, "STF ID")
 
 select case (stfid)
 case (1)
   ! chirp
-  call get_arg_real(2, dt, "DT")
-  call get_arg_real(3, tot, "SIM DURATION")
-  call get_arg_real(4, dur, "STF DURATION")
-  call get_arg_real(5, ramp, "ENVELOPE")
-  call get_arg_real(6, flo, "FREQ LBOUND")
-  call get_arg_real(7, fhi, "FREQ UBOUND")
+  call argue_value(2, dt, "DT")
+  call argue_value(3, tot, "Sim duration")
+  call argue_value(4, dur, "STF duration")
+  call argue_value(5, ramp, "Envelope")
+  call argue_value(6, flo, "Freq lbound")
+  call argue_value(7, fhi, "Freq ubound")
 
   call validate_shared_args(dt, tot, dur, ramp)
 
   ! high to low sweeps not supported at this time
   if (fhi <= flo) then
-    write(error_unit, *) "CANNOT HAVE FREQ UBOUND <= FREQ LBOUND"
+    write(error_unit, *) "Cannot have freq ubound <= freq lbound"
     stop 1
   end if
 
@@ -57,22 +56,19 @@ case (1)
 
 case (2)
   ! sines
-  call get_arg_real(2, dt, "DT")
-  call get_arg_real(3, tot, "SIM DURATION")
-  call get_arg_real(4, dur, "STF DURATION")
-  call get_arg_real(5, ramp, "ENVELOPE")
-  call get_arg_real(6, fund, "FUNDAMENTAL")
-  call get_arg_int(7, harm, "HARMONICS")
+  call argue_value(2, dt, "DT")
+  call argue_value(3, tot, "Sim duration")
+  call argue_value(4, dur, "STF duration")
+  call argue_value(5, ramp, "Envelope")
+  call argue_value(6, fund, "Fundamental")
+  call argue_value(7, harm, "Harmonics")
 
   call validate_shared_args(dt, tot, dur, ramp)
 
-  if (fund <= 0.0_wp) then
-    write(error_unit, *) "CANNOT HAVE FUNDAMENTAL <= 0"
-    stop 1
-  end if
+  call argue_nonneg(fund, "Cannot have fundamental <= 0")
 
   if (harm < 1) then
-    write(error_unit, *) "CANNOT HAVE HARMONIC < 1"
+    write(error_unit, *) "Cannot have harmonic < 1"
     stop 1
   end if
 
@@ -83,7 +79,7 @@ case (2)
   call sines(stf, dt, dur, ramp, fund, harm)
 
 case default
-  write(error_unit, *) "INVALID STF ID"
+  write(error_unit, *) "Invalid stf id"
   stop 1
 
 end select
@@ -97,6 +93,7 @@ do i=1,len
 end do
 
 contains
+
 
 subroutine chirp(stf, dt, dur, ramp, flo, fhi)
 implicit none (type, external)
@@ -123,6 +120,7 @@ end do
 
 end subroutine chirp
 
+
 subroutine sines(stf, dt, dur, ramp, fund, harm)
 implicit none (type, external)
 real(wp), intent(in) :: dt, dur, ramp, fund
@@ -146,6 +144,7 @@ end do
 
 end subroutine sines
 
+
 pure function envelope(time, dur, ramp) result(env)
 implicit none (type, external)
 real(wp), intent(in) :: time, dur, ramp
@@ -167,77 +166,28 @@ end if
 
 end function envelope
 
-! helper routines for handling command line args
-subroutine get_arg_int(pos, store, argname)
-implicit none (type, external)
-integer, intent(in) :: pos
-character(len=*), intent(in) :: argname
-integer, intent(out) :: store
-character(len=256) :: arg
-integer :: ios
-
-call get_command_argument(pos, arg)
-read(arg, *, iostat=ios) store
-if (ios /= 0) then
-  write(error_unit,"(A,A,A,1X,A)") "Bad Argument ", trim(argname), ":", trim(arg)
-  stop 1
-end if
-
-end subroutine get_arg_int
-
-subroutine get_arg_real(pos, store, argname)
-implicit none (type, external)
-integer, intent(in) :: pos
-character(len=*), intent(in) :: argname
-real(wp), intent(out) :: store
-character(len=256) :: arg
-integer :: ios
-
-call get_command_argument(pos, arg)
-read(arg, *, iostat=ios) store
-if (ios /= 0) then
-  write(error_unit,"(A,A,A,1X,A)") "Bad Argument ", trim(argname), ":", trim(arg)
-  stop 1
-end if
-
-end subroutine get_arg_real
 
 subroutine validate_shared_args(dt, tot, dur, ramp)
 implicit none (type, external)
 real(wp), intent(in) :: dt, tot, dur, ramp
 
-if (dt <= 0.0_wp) then
-  write(error_unit, *) "CANNOT HAVE DT <= 0"
-  stop 1
-end if
-
-if (dur <= 0.0_wp) then
-  write(error_unit, *) "CANNOT HAVE STF DURATION <= 0"
-  stop 1
-end if
-
-if (tot <= 0.0_wp) then
-  write(error_unit, *) "CANNOT HAVE SIM DURATION <= 0"
-  stop 1
-end if
+call argue_nonneg(dt, "Cannot have dt <= 0")
+call argue_nonneg(dur, "Cannot have stf duration <= 0")
+call argue_nonneg(tot, "Cannot have sim duration <= 0")
+call argue_nonneg(ramp, "Cannot have zero or negative envelope")
 
 if (nint(dur/dt) < 2) then
-  write(error_unit, *) "DURATION / DT MUST BE > 1"
-  stop 1
-end if
-
-if (ramp <= 0.0_wp) then
-  write(error_unit, *) "CANNOT HAVE ZERO OR NEGATIVE ENVELOPE"
+  write(error_unit, *) "Duration / dt must be > 1"
   stop 1
 end if
 
 if (ramp > 0.5_wp) then
-  write(error_unit, *) "CANNOT HAVE ENVELOPE > 50% OF SIGNAL DURATION"
+  write(error_unit, *) "Cannot have envelope > 50% of signal duration"
   stop 1
 end if
 
 if (dur > tot) then
-  write(error_unit, *) "STF DURATION EXCEEDS SIM LENGTH"
+  write(error_unit, *) "Stf duration exceeds sim length"
   stop 1
 end if
 

@@ -3,26 +3,25 @@ program acidshift
 ! acidshift computes the frequency shift expected from a moving source in moving media
 ! it emits upwind and downwind frequency estimations assuming static receivers
 
-use, intrinsic :: iso_fortran_env, only: output_unit, error_unit, real64
-use, non_intrinsic :: acidarg, only: acidarg_real
-implicit none (type, external)
+use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
+use, non_intrinsic :: argue, only: argue_help, argue_count_exact, argue_value, argue_nonneg
+use, non_intrinsic :: precision, only: wp
 
-integer, parameter :: wp = real64
+implicit none (type, external)
 
 real(wp) :: f0, fuw, fdw, vp, vu, vs
 
-if (command_argument_count() < 4) then
-  write(error_unit, *) "Usage: acidshift <freq> <wave> <media> <source>"
-  stop 1
-end if
+call argue_help("acidshift <freq> <wave> <media> <source>")
+call argue_count_exact(4)
 
-call get_and_validate_args(f0,vp,vu,vs)
+call parse_args(f0,vp,vu,vs)
+call validate_args(f0,vp,vu,vs)
 
 fuw = upwind(f0,vp,vu,vs)
 fdw = downwind(f0,vp,vu,vs)
 
-write(output_unit, "(A,1X,F30.15)") "UPWIND:", fuw
-write(output_unit, "(A,1X,F30.15)") "DOWNWIND:", fdw
+write(output_unit, "(A,1X,G0.17)") "UPWIND:", fuw
+write(output_unit, "(A,1X,G0.17)") "DOWNWIND:", fdw
 
 contains
 
@@ -40,52 +39,26 @@ real(wp) :: fs
 fs = f0 * ((vp + vu) / (vp + vu - vs))
 end function downwind
 
-!subroutine get_arg_real(pos, store, argname)
-!implicit none (type, external)
-!integer, intent(in) :: pos
-!character(len=*), intent(in) :: argname
-!real(wp), intent(out) :: store
-!character(len=256) :: arg
-!integer :: ios
-!
-!call get_command_argument(pos, arg)
-!read(arg, *, iostat=ios) store
-!if (ios /= 0) then
-!  write(error_unit,"(A,A,A,1X,A)") "Bad Argument ", trim(argname), ":", trim(arg)
-!  stop 1
-!end if
-!
-!end subroutine get_arg_real
 
-subroutine check_if_below_zero(val, name)
-implicit none (type, external)
-character(len=*), intent(in) :: name
-real(wp), intent(in) :: val
-if (val < 0) then
-  write(error_unit, *) name, " < 0"
-  stop 1
-end if
-
-end subroutine check_if_below_zero
-
-subroutine get_and_validate_args(f0, vp, vu, vs)
+subroutine parse_args(f0, vp, vu, vs)
 implicit none (type, external)
 real(wp), intent(out) :: f0, vp, vu, vs
 
-!call get_arg_real(1, f0, "SOURCE FREQUENCY [hz]")
-!call get_arg_real(2, vp, "WAVE SPEED [m/s]")
-!call get_arg_real(3, vu, "MEDIA SPEED [m/s]")
-!call get_arg_real(4, vs, "SOURCE SPEED [m/s]")
+call argue_value(1, f0, "SOURCE FREQUENCY [hz]")
+call argue_value(2, vp, "WAVE SPEED [m/s]")
+call argue_value(3, vu, "MEDIA SPEED [m/s]")
+call argue_value(4, vs, "SOURCE SPEED [m/s]")
 
-call acidarg_real(1, f0, "SOURCE FREQUENCY [hz]")
-call acidarg_real(2, vp, "WAVE SPEED [m/s]")
-call acidarg_real(3, vu, "MEDIA SPEED [m/s]")
-call acidarg_real(4, vs, "SOURCE SPEED [m/s]")
+end subroutine parse_args
 
-call check_if_below_zero(f0, "SOURCE FREQUENCY [hz]")
-call check_if_below_zero(vp, "WAVE SPEED [m/s]")
-call check_if_below_zero(vu, "MEDIA SPEED [m/s]")
-call check_if_below_zero(vs, "SOURCE SPEED [m/s]")
+subroutine validate_args(f0, vp, vu, vs)
+implicit none (type, external)
+real(wp), intent(out) :: f0, vp, vu, vs
+
+call argue_nonneg(f0, "SOURCE FREQUENCY [hz]")
+call argue_nonneg(vp, "WAVE SPEED [m/s]")
+call argue_nonneg(vu, "MEDIA SPEED [m/s]")
+call argue_nonneg(vs, "SOURCE SPEED [m/s]")
 
 if (vu >= vp) then
   write(error_unit, *) "SUPERSONIC FLOWS N.Y.I."
@@ -97,6 +70,6 @@ if (vs >= vp) then
   stop 1
 end if
 
-end subroutine get_and_validate_args
+end subroutine validate_args
 
 end program acidshift
