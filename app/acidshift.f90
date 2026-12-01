@@ -57,8 +57,6 @@ real(wp), intent(out) :: f0, vp, vu, vs
 
 call argue_nonneg(f0, "SOURCE FREQUENCY [hz]")
 call argue_nonneg(vp, "WAVE SPEED [m/s]")
-call argue_nonneg(vu, "MEDIA SPEED [m/s]")
-call argue_nonneg(vs, "SOURCE SPEED [m/s]")
 
 if (vu >= vp) then
   write(error_unit, *) "SUPERSONIC FLOWS N.Y.I."
