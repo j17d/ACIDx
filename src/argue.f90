@@ -15,11 +15,13 @@ interface argue_value
   module procedure value_real64
   module procedure value_int
   module procedure value_string
+  module procedure value_bool
 end interface argue_value
 
 interface argue_fallback
   module procedure fallback_real64
   module procedure fallback_int
+  module procedure fallback_bool
 end interface argue_fallback
 
 interface argue_nonneg
@@ -63,6 +65,21 @@ end if
 
 end subroutine value_int
 
+subroutine value_bool(pos, store, argname)
+
+integer, intent(in) :: pos
+character(len=*), intent(in) :: argname
+logical, intent(out) :: store
+character(len=256) :: arg
+integer :: ios
+
+call get_command_argument(pos, arg)
+read(arg, *, iostat=ios) store
+if (ios /= 0) then
+  call error_out("Bad Argument " // trim(argname) // ": " // trim(arg))
+end if
+
+end subroutine value_bool
 
 subroutine value_string(pos, store, argname)
 
@@ -117,6 +134,20 @@ read(arg, *, iostat=ios) store
 if (ios /= 0) store = default
 
 end subroutine fallback_int
+
+subroutine fallback_bool(pos, store, default)
+
+integer, intent(in) :: pos
+logical, intent(out) :: store
+logical, intent(in) :: default
+character(len=256) :: arg
+integer :: ios
+
+call get_command_argument(pos, arg)
+read(arg, *, iostat=ios) store
+if (ios /= 0) store = default
+
+end subroutine fallback_bool
 
 subroutine nonneg_real64(arg, msg)
 
