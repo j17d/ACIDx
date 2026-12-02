@@ -22,6 +22,7 @@ interface argue_fallback
   module procedure fallback_real64
   module procedure fallback_int
   module procedure fallback_bool
+  module procedure fallback_string
 end interface argue_fallback
 
 interface argue_nonneg
@@ -104,6 +105,37 @@ if (status /= 0) then
 end if
 
 end subroutine value_string
+
+
+subroutine fallback_string(pos, store, default)
+
+character(len=*), intent(in) :: default
+character(len=:), allocatable, intent(out) :: store
+integer, intent(in) :: pos
+integer :: length, status
+
+call get_command_argument(pos, length=length, status=status)
+
+if (status /=0) then
+  store = default
+  return
+end if
+
+allocate(character(len=length) :: store)
+
+call get_command_argument(pos, value=store, status=status)
+
+if (status /= 0) then
+  store = default
+  return
+end if
+
+if (store == "") then
+  store = default
+  return
+end if
+
+end subroutine fallback_string
 
 
 subroutine fallback_real64(pos, store, default)
