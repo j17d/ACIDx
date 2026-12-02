@@ -2,17 +2,31 @@
 
 acidstn is a simple program for converting x, y, z coordinates into a SPECFEM3D compliant format.
 
-It is highly opinionated in that:
-- Network name is fixed ("ACID")
-- Station names are just an integer count prefixed by 'M'
-- Presumes USE_SOURCES_RECEIVERS_Z is true (burial is the absolute Z coordinate)
+Note that it presumes USE_SOURCES_RECEIVERS_Z is true (burial is the absolute Z coordinate)
+
+This might be the subject of future development
 
 ## Usage
 
-Usage is simple: acidstn expects a list of x, y, z coordinates to be piped into it from STDIN.
+Usage: acidstn expects a list of x, y, z coordinates to be piped into it from STDIN.
 
-The expected format of the input are float triplets separated by newlines.
+The expected format of the input are real triplets separated by newlines.
 
 Just simply: x y z
 
 It will then emit the format: M1 ACID y x 0.0 z
+
+There are optional arguments, however:
+
+acidstn <prefix> <name>
+
+<prefix> string preceding the integer count, default: "M"
+<name> network name, default: "ACID"
+
+### Example
+
+Putting it all together, invocation normally looks something like:
+
+acidstn E EXAMPLE < example_coords.txt > STATIONS
+
+acidarr 1 10 1 5 5 5 | acidstn E EXAMPLE
