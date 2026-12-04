@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# quikspec quickly produces a spectrum plot of a given signal
+# acidspec quickly produces a spectrum plot of a given signal
 # it's useful for identifying peak frequencies in SPECFEM outputs
 # it requires SoX, AWK, and Gnuplot
 
