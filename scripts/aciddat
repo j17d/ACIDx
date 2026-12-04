@@ -6,7 +6,7 @@
 set -euo pipefail
 
 usage() {
-  cat <<EOF
+  cat << EOF
 Usage: $(basename "$0") --dem <path> --dat <path> --size <width> <height>
 
   --dem requires a path to a GeoTIFF heightmap
