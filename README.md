@@ -9,3 +9,19 @@ It is built with acoustic models in mind, but these tools can be useful for any 
 The 'x' in 'ACIDx' is to indicate that this is considered "experimental" software that is unstable and will change quickly as needs change.
 
 Please see docs/ for more information about the programs, modules, and scripts
+
+Please see gpl.md for license information, this project is licensed as GPL-3.0-or-later
+
+This collection of programs has the following required dependencies:
+- bash
+- fpm
+- gfortran
+- gnuplot
+- GDAL
+- SoX
+- sed
+- AWK
+
+And the following optional dependencies:
+- make
+- Fortitude
