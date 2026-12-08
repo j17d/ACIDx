@@ -57,11 +57,16 @@ trap 'rm -rf "$WORK"' EXIT
 # we're doing this because often we want to downscale to coarsen the mesh
 gdalwarp -q -r average -ts "$SIZE_W" "$SIZE_H" "$DEM" "$WORK/warp.tif"
 
+# now we fill any NODATA using gdal_fillnodata.py (which comes with GDAL)
+# right now the default distance it looks to find height references is 100px
+# whether this is a sane default is TBD
+gdal_fillnodata.py -q -md 100 -si 1 -of GTiff "$WORK/warp.tif" "$WORK/filled.tif"
+
 # and we convert to ESRI Arc ASCII Format
 # DECIMAL_PRECISION=10 should be high enough for %g truncation later
 # we add FORCE_CELLSIZE=true so that if we have non-square pixels it doesn't scream
 gdal_translate -q -of AAIGrid -co DECIMAL_PRECISION=10 -co FORCE_CELLSIZE=TRUE \
-  "$WORK/warp.tif" "$WORK/dem.asc"
+  "$WORK/filled.tif" "$WORK/dem.asc"
 
 # we use awk to read the data, check for NODATA, and flip it before writing to STDOUT
 awk '
