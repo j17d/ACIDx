@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# --- Sanity checks ---
+PAR_FILE="DATA/Par_file"
+INPUT_DIR="OUTPUT_FILES/DATABASES_MPI"
+
+if [ ! -f "$PAR_FILE" ]; then
+    echo "ERROR: Par_file not found at $PAR_FILE"
+    exit 1
+fi
+
+if [ ! -d "$INPUT_DIR" ]; then
+    echo "ERROR: input directory $INPUT_DIR does not exist"
+    exit 1
+fi
+
+# --- Config from Par_file ---
+par_val() { grep "^${1}" "$PAR_FILE" | cut -d= -f2 | tr -d ' '; }
+
+NPROC=$(par_val NPROC)
+NSTEP=$(par_val NSTEP)
+ITSTEP=$(par_val NTSTEP_BETWEEN_FRAMES)
+
+PROC_START=0
+PROC_END=$((NPROC - 1))
+ITSTART=$ITSTEP
+ITEND=$NSTEP
+
+# --- Fixed config ---
+OUTPUT_DIR="VTU"
+FILE_HEAD="pressure"
+RES=0
+LOG_DIR="LOG/vtu_${SLURM_JOB_ID}"
+
+mkdir -p "$OUTPUT_DIR"
+mkdir -p "$LOG_DIR"
+
+echo "Job ${SLURM_JOB_ID} starting"
+echo "NPROC=${NPROC} ITSTART=${ITSTART} ITEND=${ITEND} ITSTEP=${ITSTEP}"
+
+# --- Write PVD ---
+PVD_FILE="${OUTPUT_DIR}/${FILE_HEAD}.pvd"
+
+cat > "$PVD_FILE" << 'PVDEOF'
+<?xml version="1.0"?>
+<VTKFile type="Collection" version="0.1" byte_order="LittleEndian" compressor="vtkZLibDataCompressor">
+  <Collection>
+PVDEOF
+
+for it in $(seq $ITSTART $ITSTEP $ITEND); do
+    vtu_file="${FILE_HEAD}_it$(printf '%06d' $it).vtu"
+    printf '    <DataSet timestep="%d" group="" part="0" file="%s"/>\n' \
+        "$it" "$vtu_file" >> "$PVD_FILE"
+done
+
+cat >> "$PVD_FILE" << 'PVDEOF'
+  </Collection>
+</VTKFile>
+PVDEOF
+
+echo "PVD written to ${PVD_FILE}"
+
+# --- Parallel VTU conversion ---
+for it in $(seq $ITSTART $ITSTEP $ITEND); do
+    file_name="${FILE_HEAD}_it$(printf '%06d' $it)"
+    ./bin/xcombine_vol_data_vtu \
+        $PROC_START \
+        $PROC_END \
+        "$file_name" \
+        "$INPUT_DIR" \
+        "$OUTPUT_DIR" \
+        $RES \
+        > "${LOG_DIR}/it_$(printf '%06d' $it).log" 2>&1 &
+done
+wait
+echo "All timesteps complete. Logs in ${LOG_DIR}"

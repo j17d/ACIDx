@@ -1,0 +1,302 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+ACCOUNT=""
+MIN_TIME="00:20:00"
+WITH_VTU=false
+DRYRUN=false
+MAIL=()
+TIME=""
+STEP=""
+TASKS_PER_NODE=""
+SPECFEM_BIN=""
+MODULES=()
+CANCEL_NAME=""
+
+usage() {
+  echo "Usage: $0 [-v] [-n] [-m] [-a ACCOUNT] [-t HH:MM:SS]"
+  echo "          [-s meshfem|database|specfem|vtu]"
+  echo "          [-p TASKS_PER_NODE] [-b SPECFEM_BIN] [-M MODULE]"
+  echo "          [-c JOB_NAME]"
+  echo
+  echo "  -v  Submit VTU conversion after the solver"
+  echo "  -n  Dry run"
+  echo "  -m  Send mail on solver completion or failure"
+  echo "  -a  Slurm account"
+  echo "  -t  Solver wall time"
+  echo "  -s  Submit only the specified step"
+  echo "  -p  Calculate node count using this many tasks per node"
+  echo "      Otherwise let Slurm choose nodes; does not enforce placement"
+  echo "  -b  SPECFEM binary directory to symlink as bin/"
+  echo "  -M  Module to load inside jobs; repeat for multiple modules"
+  echo "  -c  Cancel your jobs matching JOB_NAME"
+}
+
+while getopts "vnt:s:a:mc:p:b:M:" opt; do
+  case "$opt" in
+    v) WITH_VTU=true ;;
+    n) DRYRUN=true ;;
+    t) TIME=$OPTARG ;;
+    s) STEP=$OPTARG ;;
+    a) ACCOUNT=$OPTARG ;;
+    m) MAIL=(--mail-type=END,FAIL) ;;
+    p) TASKS_PER_NODE=$OPTARG ;;
+    b) SPECFEM_BIN=$OPTARG ;;
+    M) MODULES+=("$OPTARG") ;;
+    c) CANCEL_NAME=$OPTARG ;;
+    ?)
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+shift "$((OPTIND - 1))"
+
+if (($# > 0)); then
+  printf 'ERROR: unexpected argument: %s\n' "$1" >&2
+  usage >&2
+  exit 1
+fi
+
+# Cancellation does not require a model directory or submission settings.
+if [ -n "$CANCEL_NAME" ]; then
+  if $DRYRUN; then
+    printf '[DRY RUN] scancel -u %q --name=%q\n' \
+      "$USER" "$CANCEL_NAME"
+  else
+    scancel -u "$USER" --name="$CANCEL_NAME"
+  fi
+  exit 0
+fi
+
+case "$STEP" in
+  ""|meshfem|database|specfem|vtu) ;;
+  *)
+    echo "ERROR: unknown step: $STEP" >&2
+    exit 1
+    ;;
+esac
+
+if $WITH_VTU && [ -n "$STEP" ] && [ "$STEP" != "specfem" ]; then
+  echo "WARNING: -v ignored, only applies to full chain or -s specfem" >&2
+  WITH_VTU=false
+fi
+
+if { [ -z "$STEP" ] || [ "$STEP" = "specfem" ]; } && [ -z "$TIME" ]; then
+  echo "ERROR: solver wall time required. Use -t HH:MM:SS" >&2
+  exit 1
+fi
+
+if [ -z "$ACCOUNT" ]; then
+  echo "ERROR: account info required. Use -a ACCOUNT" >&2
+  exit 1
+fi
+
+if [ -n "$TASKS_PER_NODE" ]; then
+  if [[ ! "$TASKS_PER_NODE" =~ ^[1-9][0-9]*$ ]]; then
+    echo "ERROR: -p must be a positive integer" >&2
+    exit 1
+  fi
+fi
+
+par_val() {
+  grep "^${1}" DATA/Par_file | cut -d= -f2 | tr -d ' '
+}
+
+# Standalone VTU conversion does not need NPROC or SPECFEM binaries.
+if [ "$STEP" != "vtu" ]; then
+  NPROC=$(par_val NPROC)
+
+  if [[ ! "$NPROC" =~ ^[1-9][0-9]*$ ]]; then
+    echo "ERROR: NPROC must be a positive integer" >&2
+    exit 1
+  fi
+
+  COMMON=(--parsable --account="$ACCOUNT" --ntasks="$NPROC")
+
+  if [ -n "$TASKS_PER_NODE" ]; then
+    NODES=$(( (NPROC + TASKS_PER_NODE - 1) / TASKS_PER_NODE ))
+    COMMON+=(--nodes="$NODES")
+  fi
+
+  if [ ! -d bin ]; then
+    if [ -z "$SPECFEM_BIN" ]; then
+      echo "ERROR: bin/ missing; provide -b SPECFEM_BIN" >&2
+      exit 1
+    fi
+
+    if [ ! -d "$SPECFEM_BIN" ]; then
+      echo "ERROR: directory not found: $SPECFEM_BIN" >&2
+      exit 1
+    fi
+
+    if [ -e bin ] || [ -L bin ]; then
+      echo "ERROR: bin exists but is not a usable directory" >&2
+      exit 1
+    fi
+
+    SPECFEM_BIN=$(realpath "$SPECFEM_BIN")
+
+    if $DRYRUN; then
+      echo "[DRY RUN] would symlink $SPECFEM_BIN to bin/"
+    else
+      echo "bin/ not found, symlinking from $SPECFEM_BIN"
+      ln -s "$SPECFEM_BIN" bin
+    fi
+  fi
+fi
+
+if $DRYRUN; then
+  if [ ! -d LOG ]; then
+    echo "[DRY RUN] would create LOG/"
+  fi
+else
+  mkdir -p LOG
+fi
+
+run_sbatch() {
+  local body script output job_id
+  body=$(cat)
+
+  script=$(
+    {
+      printf '#!/usr/bin/env bash\n'
+      printf 'set -euo pipefail\n'
+
+      if ((${#MODULES[@]} > 0)); then
+        cat <<'EOF'
+if ! type module >/dev/null 2>&1; then
+  echo "ERROR: module command is not initialized in this batch shell" >&2
+  exit 1
+fi
+EOF
+        printf 'module load'
+        printf ' %q' "${MODULES[@]}"
+        printf '\n'
+      fi
+
+      printf '%s\n' "$body"
+    }
+  )
+
+  if $DRYRUN; then
+    printf '[DRY RUN] sbatch' >&2
+    printf ' %q' --kill-on-invalid-dep=yes "$@" >&2
+    printf '\n' >&2
+
+    printf '[DRY RUN] Job script:\n' >&2
+    printf '%s\n\n' "$script" >&2
+
+    echo "00000"
+    return
+  fi
+
+  if ! output=$(
+    printf '%s\n' "$script" |
+      sbatch --kill-on-invalid-dep=yes "$@"
+  ); then
+    echo "ERROR: job submission failed" >&2
+    return 1
+  fi
+
+  # --parsable may return either "jobid" or "jobid;cluster".
+  job_id=${output%%;*}
+
+  if [[ ! "$job_id" =~ ^[0-9]+$ ]]; then
+    echo "ERROR: unexpected sbatch output: $output" >&2
+    return 1
+  fi
+
+  printf '%s\n' "$job_id"
+}
+
+submit_meshfem() {
+  run_sbatch \
+    "${COMMON[@]}" \
+    --time="$MIN_TIME" \
+    --job-name=meshfem \
+    --output=LOG/meshfem_%j.out \
+    --error=LOG/meshfem_%j.err \
+    "$@" <<'EOF'
+srun ./bin/xmeshfem3D
+EOF
+}
+
+submit_database() {
+  run_sbatch \
+    "${COMMON[@]}" \
+    --time="$MIN_TIME" \
+    --job-name=database \
+    --output=LOG/database_%j.out \
+    --error=LOG/database_%j.err \
+    "$@" <<'EOF'
+srun ./bin/xgenerate_databases
+EOF
+}
+
+submit_specfem() {
+  run_sbatch \
+    "${COMMON[@]}" \
+    --time="$TIME" \
+    "${MAIL[@]}" \
+    --job-name=specfem \
+    --output=LOG/specfem_%j.out \
+    --error=LOG/specfem_%j.err \
+    "$@" <<'EOF'
+srun ./bin/xspecfem3D
+EOF
+}
+
+submit_vtu() {
+  run_sbatch \
+    --parsable \
+    --account="$ACCOUNT" \
+    --time="$MIN_TIME" \
+    --job-name=vtu \
+    --nodes=1 \
+    --exclusive \
+    --output=LOG/vtu_%j.out \
+    --error=LOG/vtu_%j.err \
+    "$@" <<'EOF'
+acidvtu
+EOF
+}
+
+if [ -n "$STEP" ]; then
+  case "$STEP" in
+    meshfem)
+      submit_meshfem
+      ;;
+    database)
+      submit_database
+      ;;
+    specfem)
+      JOB_SPECFEM=$(submit_specfem)
+
+      if $WITH_VTU; then
+        JOB_VTU=$(submit_vtu --dependency="afterok:$JOB_SPECFEM")
+        echo "Submitted: $JOB_SPECFEM -> $JOB_VTU"
+      else
+        echo "Submitted: $JOB_SPECFEM"
+      fi
+      ;;
+    vtu)
+      submit_vtu
+      ;;
+  esac
+
+  exit 0
+fi
+
+JOB_MESHFEM=$(submit_meshfem)
+JOB_DATABASE=$(submit_database --dependency="afterok:$JOB_MESHFEM")
+JOB_SPECFEM=$(submit_specfem --dependency="afterok:$JOB_DATABASE")
+
+if $WITH_VTU; then
+  JOB_VTU=$(submit_vtu --dependency="afterok:$JOB_SPECFEM")
+  echo "Submitted: $JOB_MESHFEM -> $JOB_DATABASE -> $JOB_SPECFEM -> $JOB_VTU"
+else
+  echo "Submitted: $JOB_MESHFEM -> $JOB_DATABASE -> $JOB_SPECFEM"
+fi
