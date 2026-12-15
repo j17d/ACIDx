@@ -3,7 +3,7 @@ version = "0.2.0"
 license = "GPL-3.0-or-later"
 author = "John 'Jack' Fitzgerald"
 maintainer = "@j17d/acidx"
-copyright = "Copyright 2026, John Fitzgerald"
+copyright = "Copyright 2026-2027, John Fitzgerald"
 
 [build]
 auto-executables = true
