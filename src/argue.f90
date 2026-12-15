@@ -1,6 +1,6 @@
 module argue
 
-use, intrinsic :: iso_fortran_env, only: output_unit, error_unit, real64
+use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
 use precision, only: wp
 
 implicit none (type, external)
