@@ -1,4 +1,4 @@
-module array_geometry
+module network
 
 use precision, only: wp, pi
 
@@ -6,7 +6,7 @@ implicit none (type, external)
 
 private
 
-public :: xline, yline, xmidline, ymidline, grid, ring, line_valid
+public :: xline, yline, xmidline, ymidline, grid, ring, validline
 
 contains
 
@@ -104,11 +104,11 @@ do i=1,n
 end do
 end subroutine ring
 
-pure function line_valid(n, d) result(ok)
+pure function validline(n, d) result(ok)
 integer, intent(in) :: n
 real(wp), intent(in) :: d
 logical :: ok
 ok = (n >= 1) .and. (d > 0.0_wp)
-end function line_valid
+end function validline
 
-end module array_geometry
+end module network

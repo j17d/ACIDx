@@ -5,7 +5,7 @@ program acidstn
 use, intrinsic :: iso_fortran_env, only: input_unit, iostat_end, error_unit
 use, non_intrinsic :: precision, only: wp
 use, non_intrinsic :: argue, only: argue_fallback
-use, non_intrinsic :: station_format, only: station_line
+use, non_intrinsic :: stations, only: station_fmt
 
 implicit none (type, external)
 
@@ -24,7 +24,7 @@ do
     write(error_unit,*) "ERROR: ", ios
     exit
   end if
-  write(*, "(A)") station_line(prefix, i, name, x, y, z)
+  write(*, "(A)") station_fmt(prefix, i, name, x, y, z)
   i = i + 1
 end do
 

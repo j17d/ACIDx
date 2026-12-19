@@ -5,7 +5,7 @@ program acidfsoln
 use, intrinsic :: iso_fortran_env, only: input_unit, output_unit, iostat_end
 use, non_intrinsic :: precision, only: wp
 use, non_intrinsic :: argue, only: argue_fallback, argue_help
-use, non_intrinsic :: fsoln_format, only: write_force
+use, non_intrinsic :: fsoln, only: write_force
 
 implicit none (type, external)
 

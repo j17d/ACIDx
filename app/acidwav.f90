@@ -5,7 +5,7 @@ program acidwav
 use, intrinsic :: iso_fortran_env, only: int32, int16, iostat_end, error_unit
 use, non_intrinsic :: precision, only: wp
 use, non_intrinsic :: argue, only: argue_value, argue_count_min, argue_help
-use, non_intrinsic :: wav_io, only: emit_wav, to_wav_samples, sample_rate
+use, non_intrinsic :: wav, only: emit_wav, to_wav_samples, sample_rate
 
 implicit none (type, external)
 

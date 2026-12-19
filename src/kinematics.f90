@@ -1,13 +1,13 @@
-module source_kinematics
+module kinematics
 
 use precision, only: wp, pi
+use misc, only: period, deg2rad, compute_nstep
 
 implicit none (type, external)
 
 private
 
 public :: update_position, apply_rates, update_velocity
-public :: deg2rad, period, compute_nstep
 
 contains
 
@@ -35,22 +35,4 @@ vy = cos(el) * cos(az) * speed
 vz = sin(el) * speed
 end subroutine update_velocity
 
-pure function deg2rad(deg) result(rad)
-real(wp), intent(in) :: deg
-real(wp) :: rad
-rad = deg * (pi / 180.0_wp)
-end function deg2rad
-
-elemental function period(f) result(p)
-real(wp), intent(in) :: f
-real(wp) :: p
-p = 1.0_wp / f
-end function period
-
-elemental function compute_nstep(dt, tmax) result(nstep)
-real(wp), intent(in) :: dt, tmax
-integer :: nstep
-nstep = int(tmax / dt) + 1
-end function compute_nstep
-
-end module source_kinematics
+end module kinematics

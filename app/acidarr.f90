@@ -1,7 +1,7 @@
 program acidarr
 
 ! acidarr generates coordinates of a synthetic receiver network of some geometry
-! input is parameters of each geometry (TODO: Docs)
+! input is parameters of each geometry
 ! output is x, y, z coordinates to be piped into acidstn
 ! spatial precision is low because models are never that fine-grained
 
@@ -9,8 +9,8 @@ use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
 use, non_intrinsic :: precision, only: wp
 use, non_intrinsic :: argue, only: argue_value, argue_nonneg, argue_count_exact, &
                       argue_count_min, argue_help
-use, non_intrinsic :: array_geometry, only: xline, yline, xmidline, ymidline, &
-                      grid, ring, line_valid
+use, non_intrinsic :: network, only: xline, yline, xmidline, ymidline, &
+                      grid, ring, validline
 
 implicit none (type, external)
 
@@ -99,7 +99,7 @@ call argue_value(3, d, "Spacing")
 call argue_value(4, ox, "Offset in X")
 call argue_value(5, oy, "Offset in Y")
 call argue_value(6, oz, "Offset in Z")
-if (.not. line_valid(n, d)) then
+if (.not. validline(n, d)) then
   if (n < 1) write(error_unit, *) "Cannot have less than one station!"
   if (d <= 0.0_wp) write(error_unit, *) "Spacing cannot be <= 0!"
   stop 1

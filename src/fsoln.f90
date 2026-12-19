@@ -1,4 +1,4 @@
-module fsoln_format
+module fsoln
 
 use precision, only: wp
 
@@ -44,4 +44,4 @@ if (external) then
 end if
 end subroutine write_force
 
-end module fsoln_format
+end module fsoln

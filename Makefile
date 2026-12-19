@@ -5,8 +5,8 @@ LOCL = ./bin/
 
 local:
 	fpm install --prefix .
-	cp scripts/* "$(LOCL)"
+	cp tools/* "$(LOCL)"
 
 install:
 	fpm install
-	cp scripts/* "$(DEST)"
+	cp tools/* "$(DEST)"

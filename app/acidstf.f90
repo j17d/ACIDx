@@ -5,7 +5,7 @@ program acidstf
 use, intrinsic :: iso_fortran_env, only: error_unit, output_unit
 use, non_intrinsic :: argue, only: argue_value, argue_help, argue_nonneg, argue_count_min
 use, non_intrinsic :: precision, only: wp
-use, non_intrinsic :: stf_gen, only: chirp, sines, stf_valid
+use, non_intrinsic :: stf, only: chirp, sines, validstf
 
 implicit none (type, external)
 
@@ -68,18 +68,20 @@ end do
 contains
 
 subroutine validate_shared_args(dt, tot, dur, ramp)
-implicit none (type, external)
+
 real(wp), intent(in) :: dt, tot, dur, ramp
+
 call argue_nonneg(dt, "Cannot have dt <= 0")
 call argue_nonneg(dur, "Cannot have stf duration <= 0")
 call argue_nonneg(tot, "Cannot have sim duration <= 0")
 call argue_nonneg(ramp, "Cannot have zero or negative envelope")
-if (.not. stf_valid(dt, tot, dur, ramp)) then
+if (.not. validstf(dt, tot, dur, ramp)) then
   if (dt /= 0.0_wp .and. nint(dur/dt) < 2) write(error_unit, *) "Duration / dt must be > 1"
   if (ramp > 0.5_wp) write(error_unit, *) "Cannot have envelope > 50% of signal duration"
   if (dur > tot) write(error_unit, *) "Stf duration exceeds sim length"
   stop 1
 end if
+
 end subroutine validate_shared_args
 
 end program acidstf

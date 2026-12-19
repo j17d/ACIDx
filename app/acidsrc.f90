@@ -4,8 +4,8 @@ program acidsrc
 
 use, non_intrinsic :: precision, only: wp, pi
 use, non_intrinsic :: argue, only: argue_value, argue_count_min, argue_value, argue_help
-use, non_intrinsic :: source_kinematics, only: update_position, apply_rates, &
-  update_velocity, deg2rad, period, compute_nstep
+use, non_intrinsic :: kinematics, only: update_position, apply_rates, update_velocity
+use, non_intrinsic :: misc, only: deg2rad, period, compute_nstep
 
 implicit none (type, external)
 

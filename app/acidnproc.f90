@@ -5,7 +5,7 @@ program acidnproc
 
 use, intrinsic :: iso_fortran_env, only: output_unit
 use, non_intrinsic :: argue, only: argue_value, argue_count_exact, argue_help, argue_nonneg
-use, non_intrinsic :: wave_calc, only: factor_pair
+use, non_intrinsic :: misc, only: factor_pair
 
 implicit none (type, external)
 

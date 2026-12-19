@@ -2,7 +2,7 @@ program test_stf_gen
 
 use precision, only: wp
 use examine, only: exam, summary
-use stf_gen, only: envelope, chirp, sines, stf_valid
+use stf, only: envelope, chirp, sines, validstf
 
 implicit none (type, external)
 
@@ -21,11 +21,11 @@ stf = 0.0_wp
 call sines(stf, 0.01_wp, 0.5_wp, 0.1_wp, 2.0_wp, 3)
 call exam(stf(1), 0.0_wp, "sines starts at zero", 1.0e-12_wp)
 call exam(maxval(abs(stf)) > 0.0_wp, "sines non-trivial")
-call exam(stf_valid(0.01_wp, 1.0_wp, 0.5_wp, 0.1_wp), "stf_valid accepts valid")
+call exam(validstf(0.01_wp, 1.0_wp, 0.5_wp, 0.1_wp), "validstf accepts valid")
 
-call exam(.not. stf_valid(0.01_wp, 1.0_wp, 0.5_wp, 0.6_wp), "stf_valid rejects ramp>0.5")
-call exam(.not. stf_valid(0.01_wp, 0.4_wp, 0.5_wp, 0.1_wp), "stf_valid rejects dur>tot")
-call exam(.not. stf_valid(0.0_wp, 1.0_wp, 0.5_wp, 0.1_wp), "stf_valid rejects dt=0")
+call exam(.not. validstf(0.01_wp, 1.0_wp, 0.5_wp, 0.6_wp), "validstf rejects ramp>0.5")
+call exam(.not. validstf(0.01_wp, 0.4_wp, 0.5_wp, 0.1_wp), "validstf rejects dur>tot")
+call exam(.not. validstf(0.0_wp, 1.0_wp, 0.5_wp, 0.1_wp), "validstf rejects dt=0")
 
 call summary()
 

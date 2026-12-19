@@ -1,4 +1,4 @@
-module stf_gen
+module stf
 
 use precision, only: wp, pi
 
@@ -6,7 +6,7 @@ implicit none (type, external)
 
 private
 
-public :: chirp, sines, envelope, stf_valid
+public :: chirp, sines, envelope, validstf
 
 contains
 
@@ -58,10 +58,13 @@ else
 end if
 end function envelope
 
-pure function stf_valid(dt, tot, dur, ramp) result(ok)
+pure function validstf(dt, tot, dur, ramp) result(ok)
 real(wp), intent(in) :: dt, tot, dur, ramp
+
 logical :: ok
+
 ok = .false.
+
 if (.not. (dt >= 0.0_wp)) return
 if (.not. (dur >= 0.0_wp)) return
 if (.not. (tot >= 0.0_wp)) return
@@ -70,7 +73,9 @@ if (dt == 0.0_wp) return
 if (nint(dur/dt) < 2) return
 if (ramp > 0.5_wp) return
 if (dur > tot) return
-ok = .true.
-end function stf_valid
 
-end module stf_gen
+ok = .true.
+
+end function validstf
+
+end module stf

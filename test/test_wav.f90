@@ -1,9 +1,9 @@
-program test_wav_io
+program test_wav
 
 use, intrinsic :: iso_fortran_env, only: int16, int32
 use precision, only: wp
 use examine, only: exam, summary
-use wav_io, only: to_wav_samples, sample_rate, emit_wav
+use wav, only: to_wav_samples, sample_rate, emit_wav
 
 implicit none (type, external)
 
@@ -37,10 +37,12 @@ in_wav = [-32767_int16, -12345_int16, 0_int16, 12345_int16, 32767_int16]
 call emit_wav(scratch, samp, in_wav, .false.)
 
 open(newunit=u, file=scratch, form="unformatted", access="stream", &
-  status="old", action="read", iostat=ios)
+     status="old", action="read", iostat=ios)
+
 call exam(ios == 0, "emit_wav scratch file opens")
 inquire(unit=u, size=fsize)
 call exam(fsize, 54, "emit_wav file size is 44-byte header + samples")
+
 read(u) r_riff
 read(u) r_chunk_size
 read(u) r_wave
@@ -77,4 +79,4 @@ end do
 
 call summary()
 
-end program test_wav_io
+end program test_wav

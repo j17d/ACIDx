@@ -1,8 +1,8 @@
-program test_array_geometry
+program test_network
 
 use precision, only: wp
 use examine, only: exam, summary
-use array_geometry, only: xline, yline, xmidline, grid, ring, line_valid
+use network, only: xline, yline, xmidline, grid, ring, validline
 
 implicit none (type, external)
 
@@ -27,10 +27,10 @@ call ring(5.0_wp, 4, 0.0_wp, 0.0_wp, 0.0_wp, c)
 call exam(c(1,1), 5.0_wp, "ring first x", 1.0e-9_wp)
 call exam(c(2,2), 5.0_wp, "ring second y", 1.0e-9_wp)
 
-call exam(line_valid(3, 1.0_wp), "line_valid accepts")
-call exam(.not. line_valid(0, 1.0_wp), "line_valid rejects n<1")
-call exam(.not. line_valid(3, 0.0_wp), "line_valid rejects d<=0")
+call exam(validline(3, 1.0_wp), "validline accepts")
+call exam(.not. validline(0, 1.0_wp), "validline rejects n<1")
+call exam(.not. validline(3, 0.0_wp), "validline rejects d<=0")
 
 call summary()
 
-end program test_array_geometry
+end program test_network

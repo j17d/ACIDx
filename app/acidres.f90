@@ -3,7 +3,7 @@ program acidres
 use, intrinsic :: iso_fortran_env, only: output_unit
 use, non_intrinsic :: precision, only: wp
 use, non_intrinsic :: argue, only: argue_value, argue_nonneg, argue_count_exact, argue_help
-use, non_intrinsic :: wave_calc, only: resolution
+use, non_intrinsic :: misc, only: resolution
 
 implicit none (type, external)
 
