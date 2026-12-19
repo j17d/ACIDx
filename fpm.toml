@@ -7,7 +7,7 @@ copyright = "Copyright 2026-2027, John Fitzgerald"
 
 [build]
 auto-executables = true
-auto-tests = false
+auto-tests = true
 auto-examples = false
 
 [features]
@@ -35,3 +35,4 @@ optimized = ["optimized"]
 [extra.fortitude.check]
 output-format = "full"
 output-rule-id-format = "both"
+fix = true
