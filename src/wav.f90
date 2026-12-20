@@ -26,14 +26,17 @@ subroutine to_wav_samples(pressure, wav)
 real(wp), intent(inout) :: pressure(:)
 integer(int16), intent(out) :: wav(:)
 
-real(wp) :: mean
+real(wp) :: mean, peak
 mean = sum(pressure) / real(size(pressure), kind=wp)
 pressure = pressure - mean
 
-! assumes a nonzero peak: constant input gives a zero peak here and is
-! unhandled (division by zero). No caller produces constant pressure yet.
-pressure = pressure / maxval(abs(pressure))
-wav = int(32767.0_real64 * pressure, kind=int16)
+peak = maxval(abs(pressure))
+
+! guard in case of constant pressure
+if (peak /= 0.0_real64) pressure = pressure / peak
+
+! rounding to nearest integer
+wav = nint(32767.0_real64 * pressure, kind=int16)
 
 end subroutine to_wav_samples
 
