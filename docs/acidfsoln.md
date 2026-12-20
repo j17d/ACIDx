@@ -16,9 +16,10 @@ There are several optional arguments:
 2. [Bool] External STF, Default = .false.
 3. [Bool] Reuse STF, Default = .false.
 4. [String] External STF Path, Default = "/dev/null"
-2. [Real] Easting Magnitude, Default 1.0E+00
-3. [Real] Northing Magnitude, Default 1.0E+00
-4. [Real] Z_UP Magnitude, Default 1.0E+00
+5. [Real] Force Factor, Default = 1.0E+05
+6. [Real] Easting Magnitude, Default = 1.0E+00
+7. [Real] Northing Magnitude, Default = 1.0E+00
+8. [Real] Z_UP Magnitude, Default = 1.0E+00
 
 NOTE: The vector (Easting, Northing, Z_UP) doesn't matter for when sources are located in purely acoustic domains, but is made available for override if the setup requires it.
 

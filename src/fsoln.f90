@@ -20,6 +20,7 @@ end function convert_hdur
 
 subroutine write_force(unit, force, t, hdur, x, y, z, stf, factor, &
     edir, ndir, zdir, external, reuse, external_fname)
+
 integer, intent(in) :: unit, force, stf
 real(wp), intent(in) :: t, hdur, x, y, z, factor, edir, ndir, zdir
 logical, intent(in) :: external, reuse
@@ -35,6 +36,7 @@ write(unit, "('factor force source:',1X,ES8.2E2)") factor
 write(unit, "('component dir vect source E:',1X,ES9.2E2)") edir
 write(unit, "('component dir vect source N:',1X,ES9.2E2)") ndir
 write(unit, "('component dir vect source Z_UP:',1X,ES9.2E2)") zdir
+
 if (external) then
   if (reuse .and. force > 1) then
     write(unit, "(a)") "reuse"
@@ -42,6 +44,7 @@ if (external) then
     write(unit, "(a)") external_fname
   end if
 end if
+
 end subroutine write_force
 
 end module fsoln
