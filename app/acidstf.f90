@@ -59,6 +59,11 @@ case default
   stop 1
 end select
 
+if (maxval(abs(stf)) == 0.0_wp) then
+  write(error_unit, *) "STF is all zeros, check parameters!"
+  stop 1
+end if
+
 stf = stf / maxval(abs(stf))
 
 do i=1,len
