@@ -116,6 +116,13 @@ if [ "$STEP" != "vtu" ]; then
     exit 1
   fi
 
+  if [ -n "$ACIDx_USE_MPIRUN_HWTHREAD" ]; then
+    if (( $NPROC >= $(nproc) )); then
+      echo "NPROC is maxxing or exceeding local resources" >&2
+      exit 1
+    fi
+  fi
+
   COMMON=(--parsable --account="$ACCOUNT" --ntasks="$NPROC")
 
   if [ -n "$TASKS_PER_NODE" ]; then
