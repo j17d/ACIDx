@@ -2,8 +2,9 @@ name = "acidx"
 version = "0.3.1"
 license = "GPL-3.0-or-later"
 author = "John 'Jack' Fitzgerald"
-maintainer = "@j17d/acidx"
-copyright = "Copyright 2026-2027, John Fitzgerald"
+maintainer = "@j17d (John Fitzgerald)"
+copyright = "Copyright (c) 2026-Present, John Fitzgerald"
+homepage = "https://github.com/j17d/ACIDx"
 
 [build]
 auto-executables = true
