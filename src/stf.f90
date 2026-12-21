@@ -49,6 +49,19 @@ pure function envelope(time, dur, ramp) result(env)
 real(wp), intent(in) :: time, dur, ramp
 real(wp) :: env, cut
 cut = dur * ramp
+
+! check if time is outside [0, dur]
+if (time < 0.0_wp .or. time > dur) then
+  env = 0.0_wp
+  return
+end if
+
+! if cut ends up being zero then we have a rectangular env
+if (cut == 0.0_wp) then
+  env = 1.0_wp
+  return
+end if
+
 if (time < cut) then
   env = 0.5_wp * (1.0_wp - cos(pi * time / cut))
 else if (time > dur - cut) then

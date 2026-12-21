@@ -11,6 +11,8 @@ real(wp) :: stf(100)
 call exam(envelope(0.0_wp, 1.0_wp, 0.1_wp), 0.0_wp, "envelope start", 1.0e-12_wp)
 call exam(envelope(0.5_wp, 1.0_wp, 0.1_wp), 1.0_wp, "envelope middle", 1.0e-12_wp)
 call exam(envelope(1.0_wp, 1.0_wp, 0.1_wp), 0.0_wp, "envelope end", 1.0e-12_wp)
+call exam(envelope(0.5_wp, 1.0_wp, 0.0_wp), 1.0_wp, "envelope rectangular", 1.0e-12_wp)
+call exam(envelope(1.5_wp, 1.0_wp, 0.0_wp), 0.0_wp, "envelope past end", 1.0e-12_wp)
 
 stf = 0.0_wp
 call chirp(stf, 0.01_wp, 0.5_wp, 0.1_wp, 1.0_wp, 5.0_wp)
