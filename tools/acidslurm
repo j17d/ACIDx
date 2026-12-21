@@ -104,7 +104,7 @@ if [ -n "$TASKS_PER_NODE" ]; then
 fi
 
 par_val() {
-  grep "^${1}" DATA/Par_file | cut -d= -f2 | tr -d ' '
+  grep "^${1}[[:space:]]*=" DATA/Par_file | cut -d= -f2 | tr -d ' '
 }
 
 # Standalone VTU conversion does not need NPROC or SPECFEM binaries.

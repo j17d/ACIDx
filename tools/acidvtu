@@ -17,7 +17,7 @@ if [ ! -d "$INPUT_DIR" ]; then
 fi
 
 # --- Config from Par_file ---
-par_val() { grep "^${1}" "$PAR_FILE" | cut -d= -f2 | tr -d ' '; }
+par_val() { grep "^${1}[[:space:]]*=" "$PAR_FILE" | cut -d= -f2 | tr -d ' '; }
 
 NPROC=$(par_val NPROC)
 NSTEP=$(par_val NSTEP)
