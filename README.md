@@ -25,3 +25,12 @@ This collection of programs has the following required dependencies:
 And the following optional dependencies:
 - make
 - Fortitude
+
+## Build Instructions
+
+You can either build directly with fpm or use the GNU Make wrapper that also copies the bash tools in `tools/`:
+
+```
+make local    # installs to ./bin/
+make install  # installs everything to ~/.local/bin/
+```
