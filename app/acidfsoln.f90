@@ -16,7 +16,7 @@ character(len=:), allocatable :: external_fname
 integer :: stf, force
 real(wp) :: factor, edir, ndir, zdir
 
-call argue_help("(args optional) acidfsoln <stf> <external> <reuse> <external_fname> <factor> <edir> <ndir> <zdir>")
+call argue_help("acidfsoln <stf> <external> <reuse> <external_name> <factor> <edir> <ndir> <zdir>")
 call argue_fallback(1, stf, 0)
 call argue_fallback(2, external, .false.)
 call argue_fallback(3, reuse, .false.)
