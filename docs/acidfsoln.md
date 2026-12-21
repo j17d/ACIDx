@@ -8,7 +8,7 @@ If external STF is selected, it will be a 12-line block.
 
 ## Usage
 
-The intended workflow is to recieve acidsrc-formatted input over STDIN
+The intended workflow is to receive acidsrc-formatted input over STDIN
 
 There are several optional arguments:
 

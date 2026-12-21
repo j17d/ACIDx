@@ -13,8 +13,8 @@ call argue_help("acidres <wavespeed> <frequency>")
 call argue_count_exact(2)
 call argue_value(1, c, "Wavespeed [m/s]")
 call argue_value(2, f, "Frequency [hz]")
-call argue_nonneg(c, "Postive wavespeed required!")
-call argue_nonneg(f, "Postive frequency required!")
+call argue_nonneg(c, "Positive wavespeed required!")
+call argue_nonneg(f, "Positive frequency required!")
 
 l = resolution(c, f)
 

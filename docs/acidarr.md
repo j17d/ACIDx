@@ -39,7 +39,7 @@ acidarr 4 <n> <d> <ox> <oy> <oz>
 Where <n> is number of stations, <d> is spacing, <ox/oy/oz> is offset in x/y/z
 
 ### grid
-2-D grid of recievers
+2-D grid of receivers
 
 acidarr 5 <nx> <ny> <dx> <dy> <ox> <oy> <oz>
 
