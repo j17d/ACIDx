@@ -20,3 +20,8 @@ acidslurm [-v] [-n] [-m] [-a ACCOUNT] [-t HH:MM:SS]
   -b  SPECFEM binary directory to symlink as bin/
   -M  Module to load inside jobs; repeat for multiple modules
   -c  Cancel your jobs matching JOB_NAME
+
+### Portability
+By default, acidslurm assumes that you have a properly configured slurm/openmpi for using srun, however there are cases (such as running acidslurm on a local machine) where openmpi and slurm might not be able to work together and you need to explicitly run with mpirun with hwthreads enabled.
+
+In such an event, just set $ACIDx_USE_MPIRUN_HWTHREADS and the submitted slurmfile will use mpirun instead of srun

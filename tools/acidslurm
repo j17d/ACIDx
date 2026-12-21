@@ -222,7 +222,11 @@ submit_meshfem() {
     --output=LOG/meshfem_%j.out \
     --error=LOG/meshfem_%j.err \
     "$@" <<'EOF'
-srun ./bin/xmeshfem3D
+if [ -n "$ACIDx_USE_MPIRUN_HWTHREAD" ]; then
+  mpirun --use-hwthread-cpus -np "$SLURM_NTASKS" ./bin/xmeshfem3D
+else
+  srun ./bin/xmeshfem3D
+fi
 EOF
 }
 
@@ -234,7 +238,11 @@ submit_database() {
     --output=LOG/database_%j.out \
     --error=LOG/database_%j.err \
     "$@" <<'EOF'
-srun ./bin/xgenerate_databases
+if [ -n "$ACIDx_USE_MPIRUN_HWTHREAD" ]; then
+  mpirun --use-hwthread-cpus -np "$SLURM_NTASKS" ./bin/xgenerate_databases
+else
+  srun ./bin/xgenerate_databases
+fi
 EOF
 }
 
@@ -247,7 +255,11 @@ submit_specfem() {
     --output=LOG/specfem_%j.out \
     --error=LOG/specfem_%j.err \
     "$@" <<'EOF'
-srun ./bin/xspecfem3D
+if [ -n "$ACIDx_USE_MPIRUN_HWTHREAD" ]; then
+  mpirun --use-hwthread-cpus -np "$SLURM_NTASKS" ./bin/xspecfem3D
+else
+  srun ./bin/xspecfem3D
+fi
 EOF
 }
 
