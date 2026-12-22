@@ -16,6 +16,13 @@ if [ ! -d "$INPUT_DIR" ]; then
   exit 1
 fi
 
+if [[ ! "${ACIDVTU_MAX_JOBS:-}" =~ ^[1-9][0-9]*$ ]]; then
+  echo "ERROR: ACIDVTU_MAX_JOBS must be set to a positive integer" >&2
+  echo "Submit via acidslurm -j NJOBS, or set ACIDVTU_MAX_JOBS explicitly" >&2
+  exit 1
+fi
+MAX_JOBS=$ACIDVTU_MAX_JOBS
+
 # --- Config from Par_file ---
 par_val() { grep "^${1}[[:space:]]*=" "$PAR_FILE" | cut -d= -f2 | tr -d ' '; }
 
@@ -63,6 +70,7 @@ PVDEOF
 echo "PVD written to ${PVD_FILE}"
 
 # --- Parallel VTU conversion ---
+running=0
 for it in $(seq $ITSTART $ITSTEP $ITEND); do
   file_name="${FILE_HEAD}_it$(printf '%06d' $it)"
   ./bin/xcombine_vol_data_vtu \
@@ -73,6 +81,11 @@ for it in $(seq $ITSTART $ITSTEP $ITEND); do
       "$OUTPUT_DIR" \
       $RES \
       > "${LOG_DIR}/it_$(printf '%06d' $it).log" 2>&1 &
+  running=$((running + 1))
+  if (( running >= MAX_JOBS )); then
+    wait -n || true
+    running=$((running - 1))
+  fi
 done
 wait
 echo "All timesteps complete. Logs in ${LOG_DIR}"

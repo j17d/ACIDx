@@ -10,6 +10,7 @@ MAIL=()
 TIME=""
 STEP=""
 TASKS_PER_NODE=""
+NJOBS=""
 SPECFEM_BIN=""
 MODULES=()
 CANCEL_NAME=""
@@ -17,7 +18,7 @@ CANCEL_NAME=""
 usage() {
   echo "Usage: $0 [-v] [-n] [-m] [-a ACCOUNT] [-t HH:MM:SS]"
   echo "          [-s meshfem|database|specfem|vtu]"
-  echo "          [-p TASKS_PER_NODE] [-b SPECFEM_BIN] [-M MODULE]"
+  echo "          [-p TASKS_PER_NODE] [-j NJOBS] [-b SPECFEM_BIN] [-M MODULE]"
   echo "          [-c JOB_NAME]"
   echo
   echo "  -v  Submit VTU conversion after the solver"
@@ -28,13 +29,15 @@ usage() {
   echo "  -s  Submit only the specified step"
   echo "  -p  Calculate node count using this many tasks per node"
   echo "      Otherwise let Slurm choose nodes; does not enforce placement"
+  echo "  -j  Number of concurrent VTU conversions (in Slurm CPUs/threads);"
+  echo "      required whenever VTU conversion is submitted (-v or -s vtu)"
   echo "  -b  SPECFEM binary directory to symlink as bin/"
   echo "  -M  Module to load inside jobs; repeat for multiple modules"
   echo "  -c  Cancel your jobs matching JOB_NAME"
   echo "  -h  Print this help information"
 }
 
-while getopts "vnt:s:a:mc:p:b:M:c:h" opt; do
+while getopts "vnt:s:a:mc:p:j:b:M:c:h" opt; do
   case "$opt" in
     v) WITH_VTU=true ;;
     n) DRYRUN=true ;;
@@ -43,6 +46,7 @@ while getopts "vnt:s:a:mc:p:b:M:c:h" opt; do
     a) ACCOUNT=$OPTARG ;;
     m) MAIL=(--mail-type=END,FAIL) ;;
     p) TASKS_PER_NODE=$OPTARG ;;
+    j) NJOBS=$OPTARG ;;
     b) SPECFEM_BIN=$OPTARG ;;
     M) MODULES+=("$OPTARG") ;;
     c) CANCEL_NAME=$OPTARG ;;
@@ -101,6 +105,16 @@ if [ -n "$TASKS_PER_NODE" ]; then
     echo "ERROR: -p must be a positive integer" >&2
     exit 1
   fi
+fi
+
+if [ -n "$NJOBS" ] && [[ ! "$NJOBS" =~ ^[1-9][0-9]*$ ]]; then
+  echo "ERROR: -j must be a positive integer" >&2
+  exit 1
+fi
+
+if { $WITH_VTU || [ "$STEP" = "vtu" ]; } && [ -z "$NJOBS" ]; then
+  echo "ERROR: VTU conversion requires -j NJOBS" >&2
+  exit 1
 fi
 
 par_val() {
@@ -277,10 +291,12 @@ submit_vtu() {
     --time="$MIN_TIME" \
     --job-name=vtu \
     --nodes=1 \
-    --exclusive \
+    --ntasks=1 \
+    --cpus-per-task="$NJOBS" \
     --output=LOG/vtu_%j.out \
     --error=LOG/vtu_%j.err \
-    "$@" <<'EOF'
+    "$@" <<EOF
+export ACIDVTU_MAX_JOBS=$NJOBS
 acidvtu
 EOF
 }
