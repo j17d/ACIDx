@@ -37,7 +37,7 @@ end subroutine parse_args
 
 subroutine validate_args(f0, vp, vu, vs)
 implicit none (type, external)
-real(wp), intent(out) :: f0, vp, vu, vs
+real(wp), intent(in) :: f0, vp, vu, vs
 call argue_nonneg(f0, "SOURCE FREQUENCY [hz]")
 call argue_nonneg(vp, "WAVE SPEED [m/s]")
 if (.not. validshift(vp, vu, vs)) then
