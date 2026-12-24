@@ -37,7 +37,7 @@ usage() {
   echo "  -h  Print this help information"
 }
 
-while getopts "vnt:s:a:mc:p:j:b:M:c:h" opt; do
+while getopts "vnt:s:a:mc:p:j:b:M:h" opt; do
   case "$opt" in
     v) WITH_VTU=true ;;
     n) DRYRUN=true ;;
