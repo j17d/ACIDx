@@ -219,7 +219,7 @@ write(n_char, "(i0)") n
 write(count_char, "(i0)") count
 
 if (count /= n) then
-  call error_out("Incorrect Arg Count " // count_char // ", Expected " // n_char)
+  call error_out("Incorrect Arg Count " // trim(count_char) // ", Expected " // n_char)
 end if
 
 end subroutine argue_count_exact
@@ -237,7 +237,7 @@ write(n_char, "(i0)") n
 write(count_char, "(i0)") count
 
 if (count < n) then
-  call error_out("Too Few Args " // count_char // ", Expected At Least " // n_char)
+  call error_out("Too Few Args " // trim(count_char) // ", Expected At Least " // n_char)
 end if
 
 end subroutine argue_count_min
