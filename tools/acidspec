@@ -68,7 +68,7 @@ fi
 [[ -n $PEAK ]] && [[ "$PEAK" =~ ^[1-9][0-9]*$ ]] && \
   { sort -k2 -rn "$WORK/spectrum.txt" | sed -n "1,${PEAK}p" | \
     awk '{print $1, $2; freq += $1*$2; power += $2} END {print "Centroid:", freq/power}'; \
-    exit 0; }
+    exit 0; } || { echo "ERROR: getting peak frequencies failed, check arg >&2; exit 1; }
 
 [[ -z $MAXFREQ ]] && { echo "ERROR: --maxfreq is needed for plotting" >&2; usage; }
 [[ "$MAXFREQ" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: maxfreq is not a positive integer" >&2; exit 1; }
