@@ -16,6 +16,8 @@ Just simply: x y z
 
 It will then emit the format: M1 ACID y x 0.0 z
 
+Note that y and x are swapped in accordance with SPECFEM convention
+
 There are optional arguments, however:
 
 acidstn <prefix> <name>
