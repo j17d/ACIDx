@@ -25,6 +25,10 @@ acidstn <prefix> <name>
 <prefix> string preceding the integer count, default: "M"
 <name> network name, default: "ACID"
 
+Note that while optional the arguments are positional!
+
+This means if you want to set <name> you also have to set <prefix> but not vice versa!
+
 ### Example
 
 Putting it all together, invocation normally looks something like:

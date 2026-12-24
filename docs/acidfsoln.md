@@ -24,3 +24,7 @@ There are several optional arguments:
 NOTE: The vector (Easting, Northing, Z_UP) doesn't matter for when sources are located in purely acoustic domains, but is made available for override if the setup requires it.
 
 As of this version its up to the user to make sure things get overridden properly. There's nothing that stops you from turning on external but not specifying an STF file. It will silently use the default of /dev/null if its not specified.
+
+Further, the user is expected to specify args up to the furthest positioned arg of interest
+
+This means that setting (say) an external STF path also requires setting the prior args (STF type, external STF flag, and reuse flag) too!
