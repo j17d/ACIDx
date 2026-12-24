@@ -3,15 +3,14 @@ program acidsrc
 ! multifrequency point-force calculator for SPECFEM3D-Cartesian
 
 use, non_intrinsic :: precision, only: wp, pi
-use, non_intrinsic :: argue, only: argue_value, argue_count_min, argue_value, argue_help
+use, non_intrinsic :: argue, only: argue_value, argue_count_min, argue_help
 use, non_intrinsic :: kinematics, only: update_position, apply_rates, update_velocity
 use, non_intrinsic :: misc, only: deg2rad, period, compute_nstep
 
 implicit none (type, external)
 
-character(len=256) :: arg
 integer :: nfreq, ntotal, arg_off
-integer :: i, ios, j, k
+integer :: i, j, k
 character(len=32) :: idx
 
 real(wp), allocatable :: freq(:), per(:)
