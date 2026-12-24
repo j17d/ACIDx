@@ -6,7 +6,7 @@
 
 ## Usage
 
-bash aciddat.bash --dem <path> --dat <path> --size <width> <height>
+bash aciddat --dem <path> --dat <path> --size <width> <height>
 
 Example: bash aciddat.bash --dem test.tif --dat test.dat --size 100 100
 

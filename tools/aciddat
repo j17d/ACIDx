@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# demdat converts GeoTIFF DEMs to .dat files
+# aciddat converts GeoTIFF DEMs to .dat files
 # this makes the DEM ingestible by xmeshfem3D when building interfaces
 # it requires GDAL and awk
 
